@@ -1,0 +1,2020 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#F7F2E7">
+<meta name="format-detection" content="telephone=no,email=no,address=no">
+<!-- 添加到主屏幕后全屏显示（iOS / Android） -->
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="HBD">
+<meta name="description" content="许个愿，吹个蜡烛，然后陪我过完这个生日。">
+<title>HBD to my boy</title>
+<!-- 分享出去的预览卡（微信 / 微博 / iMessage 抓这几个） -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="HBD to my boy">
+<meta property="og:description" content="许个愿，吹个蜡烛，然后陪我过完这个生日。">
+<meta property="og:image" content="./icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="./icons/icon-512.png">
+<style>
+/* ========== 基础 ========== */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  background:#E7DCC6;
+  background-image:
+    radial-gradient(ellipse at 50% -20%, #FBF6EA 0%, #EDE3D0 42%, #DCCFB6 100%);
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  color:#2C2A26;
+  overflow:hidden;
+}
+/* 桌面外场的纸纹 + 极淡的格线，像一本摊开的册子 */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    repeating-linear-gradient(0deg,rgba(120,100,70,.035) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(90deg,rgba(120,100,70,.028) 0 1px,transparent 1px 4px);
+}
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse at 50% 45%,transparent 42%,rgba(120,96,60,.16) 100%);
+}
+
+#app{
+  position:relative;z-index:1;
+  height:100vh;height:100dvh;width:100%;
+  /* 桌面：左旁白 | 内容栏 | 右旁白，三栏共用同一张纸 */
+  display:grid;
+  grid-template-columns:1fr minmax(400px,468px) 1fr;
+  align-items:stretch;
+}
+
+#stage{
+  position:relative;
+  width:100%;height:100%;min-width:0;
+  background:transparent;      /* 桌面铺满，背景由 #app 统一提供 */
+  overflow:hidden;
+  border-radius:0;
+  box-shadow:none;
+  --ink:#2C2A26;
+  --rose:#D8456B;
+  --rose-l:#F3A8BA;
+  --mint:#2F7D6B;
+  --sky:#3C5DA8;
+  --gold:#D9A03C;
+  --muted:#8C857A;
+  --line:#D9CEB8;
+  user-select:none;
+  -webkit-user-select:none;
+}
+
+/* ========== 桌面两侧手写旁白 ========== */
+.deco{
+  display:none;
+  font-family:"Xingkai SC","STXingkai","Hanzipen SC","Kaiti SC","KaiTi",serif;
+  font-size:clamp(14px,1.15vw,18px);
+  line-height:1.95;color:#57503F;
+  opacity:0;
+  transition:opacity .55s ease,transform .55s cubic-bezier(.22,1,.36,1);
+}
+.deco .sub{
+  display:block;margin-top:8px;
+  font-family:"PingFang SC",sans-serif;
+  font-size:11.5px;line-height:1.7;color:#9A8F79;letter-spacing:.02em;
+}
+.deco .mark{
+  display:inline-block;font-size:13px;color:var(--rose,#D8456B);
+  letter-spacing:.18em;margin-bottom:10px;
+  font-family:"Marker Felt",cursive;
+  border-bottom:1px dashed rgba(216,69,107,.4);padding-bottom:4px;
+}
+#decoL{text-align:right}
+#decoR{text-align:left}
+
+/* 手机 / 窄屏 → 全屏沉浸，隐藏旁白 */
+@media (max-width:899px){
+  #app{display:block}
+  .deco{display:none !important}
+  #stage{
+    width:100vw;
+    height:100vh;
+    height:100dvh;
+    border-radius:0;box-shadow:none;
+  }
+  /* 手机上内容整体垂直居中，避免上半屏堆满、下半屏大片空白 */
+  .scene{justify-content:center;padding:18px 22px 30px}
+  /* 道具栏跟着内容走，不要被推到屏幕最底部 */
+  .prop-tray{margin-top:26px}
+  /* 胶片页那行小字别被「下一幕」按钮压住 */
+  .film-note{margin-bottom:52px;font-size:11px;padding:0 8px}
+}
+
+/* ========== 桌面：整屏一张纸，内容居中成一栏 ========== */
+@media (min-width:900px){
+  #app{
+    background:
+      radial-gradient(circle at 14% 2%, rgba(255,255,255,.92), transparent 46%),
+      radial-gradient(circle at 88% 90%, rgba(240,226,198,.72), transparent 54%),
+      #F7F2E7;
+  }
+  /* 关键：整屏只保留一层纸纹，中间不再有单独的一张"纸" */
+  #stage .paper{display:none}
+
+  .deco{display:block;align-self:center}
+  #decoL{padding-right:clamp(40px,5vw,104px);margin-bottom:clamp(30px,7vh,110px)}
+  #decoR{padding-left:clamp(40px,5vw,104px);margin-top:clamp(30px,7vh,110px)}
+
+  .scene{justify-content:center;padding:30px 26px 36px}
+  #s0 .lock{margin-top:0}
+  .scene > .bunting{position:relative;flex:0 0 auto;margin:-30px 0 4px}
+  /* 大屏上不要把这些「底部道具」推到屏幕最下面，跟着内容走 */
+  .scene .prop-tray{margin-top:34px;margin-bottom:0}
+  .next-btn{bottom:clamp(26px,6vh,64px)}
+}
+/* 手机横屏：提示竖过来 */
+#rotateTip{
+  display:none;position:fixed;inset:0;z-index:999;
+  background:#F7F2E7;
+  align-items:center;justify-content:center;flex-direction:column;gap:14px;
+  font-family:"Xingkai SC","Kaiti SC",serif;font-size:17px;color:#57503F;
+  text-align:center;line-height:1.9;
+}
+#rotateTip span{font-size:34px;transform:rotate(90deg);display:block}
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+  #rotateTip{display:flex}
+}
+/* 纸纹 */
+.paper{
+  position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(circle at 18% 8%, rgba(255,255,255,.85), transparent 42%),
+    radial-gradient(circle at 88% 82%, rgba(238,224,196,.65), transparent 52%),
+    repeating-linear-gradient(0deg, rgba(120,100,70,.028) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(120,100,70,.022) 0 1px, transparent 1px 4px),
+    #F7F2E7;
+}
+.hand{font-family:"Xingkai SC","STXingkai","Hanzipen SC","Kaiti SC","KaiTi",serif}
+.en-hand{font-family:"Marker Felt","Bradley Hand","Chalkboard SE",cursive}
+
+/* ========== 场景切换 ========== */
+.scene{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  padding:26px 24px 34px;
+  opacity:0;pointer-events:none;
+  transform:translateY(14px) scale(.985);
+  transition:opacity .5s ease, transform .6s cubic-bezier(.22,1,.36,1);
+  z-index:2;
+}
+.scene.active{opacity:1;pointer-events:auto;transform:none;z-index:3}
+
+/* 顶部进度条 */
+#bar{position:absolute;left:0;top:0;height:2px;background:var(--rose);width:0;transition:width .5s ease;z-index:50;opacity:.55}
+
+/* 通用小字提示 */
+.hint{
+  font-size:11.5px;color:var(--muted);letter-spacing:.02em;
+  line-height:1.7;
+}
+.tag{
+  display:inline-block;font-size:10.5px;padding:3px 9px;border-radius:99px;
+  background:rgba(216,69,107,.1);color:var(--rose);letter-spacing:.04em;
+}
+.next-btn{
+  position:absolute;right:22px;bottom:26px;
+  display:flex;align-items:center;gap:6px;
+  padding:9px 15px;border:none;border-radius:99px;
+  background:#fff;color:var(--ink);font-size:12.5px;
+  box-shadow:0 4px 14px rgba(80,60,40,.16);
+  font-family:inherit;cursor:pointer;
+  animation:bob 1.8s ease-in-out infinite;
+}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.next-btn:active{transform:scale(.95)}
+
+/* 保存按钮（券 / 收尾照片共用） */
+.save-btn{
+  display:none;align-items:center;justify-content:center;gap:6px;
+  padding:9px 18px;border:none;border-radius:99px;
+  background:var(--rose);color:#fff;font-size:12.5px;font-family:inherit;
+  box-shadow:0 6px 16px rgba(216,69,107,.28);cursor:pointer;
+  animation:bob 1.8s ease-in-out infinite;
+}
+.save-btn.show{display:inline-flex}
+.save-btn:active{transform:scale(.96)}
+
+/* 第 7 幕抽完券后的动作区 */
+.slot-actions{
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  margin-top:12px;
+}
+.slot-actions .next-btn{
+  position:static;background:var(--rose);color:#fff;
+  box-shadow:0 6px 16px rgba(216,69,107,.28);
+}
+
+/* 手指提示 */
+.pointer{
+  position:absolute;font-size:22px;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.15));
+  animation:tap 1.6s ease-in-out infinite;
+  pointer-events:none;
+}
+@keyframes tap{0%,100%{transform:translate(0,0) rotate(-8deg)}50%{transform:translate(-5px,-5px) rotate(-8deg)}}
+
+/* ========== S0 开场锁屏 ========== */
+.bunting{position:absolute;top:0;left:0;width:100%;height:56px;pointer-events:none}
+.lock{ text-align:center; margin-top:56px; }
+.lock-date{font-size:14px;color:var(--muted);letter-spacing:.18em}
+/* 首页：透明底人像，直接浮在纸上 */
+.snap{
+  position:relative;
+  width:min(264px,76%,52vh);
+  margin:18px auto 0;
+}
+.snap img{
+  display:block;width:100%;height:auto;
+  /* 沿人像轮廓投一层很淡的影，让照片落在纸上 */
+  filter:drop-shadow(0 9px 13px rgba(80,58,30,.22))
+         drop-shadow(0 2px 3px rgba(80,58,30,.14));
+}
+
+.duo{
+  margin:16px auto 0;width:min(186px,64%);height:118px;
+  position:relative;display:flex;justify-content:center;
+}
+.duo .pf{
+  width:88px;height:110px;background:#fff;padding:5px 5px 16px;
+  box-shadow:0 6px 16px rgba(0,0,0,.14);
+  position:absolute;top:0;
+}
+.duo .pf:nth-child(1){left:6px;transform:rotate(-7deg);z-index:1}
+.duo .pf:nth-child(2){right:6px;transform:rotate(6deg);z-index:2}
+.duo .pf svg{width:100%;height:100%;display:block;background:#EFE6D2}
+.cake-mini{
+  position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);
+  width:110px;z-index:3;filter:drop-shadow(0 4px 6px rgba(0,0,0,.12));
+}
+.note-card{
+  margin-top:26px;background:#fff;border-radius:14px;
+  padding:13px 15px;box-shadow:0 6px 20px rgba(80,60,40,.1);
+  font-size:13px;line-height:1.75;color:#3A3630;
+  position:relative;
+}
+.note-card .who{font-size:11px;color:var(--muted);margin-bottom:5px;letter-spacing:.06em}
+.note-card .time{position:absolute;right:15px;top:13px;font-size:10.5px;color:#BEBBB3}
+.cta{
+  margin:22px auto 0;display:block;
+  padding:13px 34px;border:none;border-radius:99px;
+  background:var(--ink);color:#F7F2E7;
+  font-size:13.5px;letter-spacing:.1em;font-family:inherit;
+  box-shadow:0 8px 22px rgba(40,35,25,.25);cursor:pointer;
+}
+.cta:active{transform:scale(.96)}
+
+/* ========== S1/S2 蛋糕 & 蜡烛 ========== */
+.center-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.headline{font-size:23px;letter-spacing:.06em;line-height:1.5}
+.subline{font-size:12px;color:var(--muted);letter-spacing:.08em;margin-top:6px}
+.cake-wrap{position:relative;width:min(228px,74%);margin:6px auto 0}
+.cake-wrap svg{width:100%;display:block}
+/* 火苗 */
+.flames{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.flame{
+  position:absolute;width:9px;height:15px;
+  background:radial-gradient(circle at 50% 78%, #FFF3B0 0%, #FFC93C 38%, #FF8A2B 72%, transparent 74%);
+  border-radius:50% 50% 45% 45%/60% 60% 40% 40%;
+  opacity:0;transition:opacity .35s;
+  filter:blur(.4px) drop-shadow(0 0 10px rgba(255,180,60,.85));
+  transform-origin:50% 100%;
+}
+.flame.on{opacity:1;animation:flick .22s infinite alternate}
+@keyframes flick{
+  0%{transform:scale(1,1) rotate(-4deg)}
+  100%{transform:scale(.92,1.12) rotate(5deg)}
+}
+.flame.out{opacity:0 !important;animation:none}
+.glow{
+  position:absolute;left:50%;top:34%;width:230px;height:230px;transform:translate(-50%,-50%);
+  background:radial-gradient(circle,rgba(255,190,90,.4),transparent 62%);
+  opacity:0;transition:opacity .6s;pointer-events:none;border-radius:50%;
+}
+.glow.on{opacity:1}
+.smoke{
+  position:absolute;width:3px;height:22px;border-radius:99px;
+  background:linear-gradient(to top,rgba(160,150,140,0),rgba(140,130,120,.55));
+  opacity:0;
+}
+.smoke.go{animation:rise 1.6s ease-out forwards}
+@keyframes rise{
+  0%{opacity:.8;transform:translateY(0) scaleX(1)}
+  100%{opacity:0;transform:translateY(-70px) scaleX(2.6) translateX(8px)}
+}
+/* 按住许愿的进度环 */
+.hold-ring{
+  position:absolute;left:50%;bottom:-26px;transform:translateX(-50%);
+  width:34px;height:34px;border-radius:50%;
+  border:2px solid rgba(44,42,38,.14);
+  display:grid;place-items:center;
+}
+.hold-ring::after{
+  content:"";position:absolute;inset:-2px;border-radius:50%;
+  border:2px solid var(--rose);
+  clip-path:inset(0 0 100% 0);
+  transition:clip-path .06s linear;
+}
+.hold-ring i{width:0;height:0;border:5px solid transparent;border-top-color:var(--rose);border-bottom:0}
+/* 音符/气氛小元素 */
+.spark{position:absolute;font-size:13px;opacity:.75;pointer-events:none;animation:float 3.4s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-9px) rotate(8deg)}}
+
+/* ========== S3 戴帽子墨镜 ========== */
+.photo-drop{
+  position:relative;width:min(228px,74%);margin:10px auto 0;
+  background:#fff;padding:8px 8px 30px;
+  box-shadow:0 10px 26px rgba(80,60,40,.16);
+  transform:rotate(-2deg);
+}
+.photo-drop picture{display:block;line-height:0}
+.photo-drop .shot{
+  background:#fff;
+  aspect-ratio:180/226;      /* 比方图高一点，给帽子留头顶空间 */
+  display:block;width:100%;
+  /* 必须显式写 height:auto —— 否则 <img height="900"> 这个属性会当成
+     900px 的指定高度，aspect-ratio 直接失效，图片会被拉成一整屏高 */
+  height:auto;
+  object-fit:contain;object-position:bottom center;
+}
+.slot{position:absolute;opacity:0;transition:opacity .3s, transform .45s cubic-bezier(.34,1.56,.64,1);transform:scale(.6);pointer-events:none}
+.slot.on{opacity:1;transform:scale(1)}
+#slot-hat{
+  width:46.9%;left:39.8%;top:1.5%;
+  transform-origin:50% 100%;rotate:-12deg;
+}
+#slot-glasses{width:35.7%;left:43.4%;top:55.3%}
+.prop-tray{
+  margin-top:26px;display:flex;justify-content:center;gap:18px;
+  padding-top:8px;
+}
+.prop{
+  width:56px;height:56px;display:grid;place-items:center;
+  cursor:grab;touch-action:none;
+  transition:transform .2s;
+}
+/* 拖动时关掉过渡：否则元素位置会「追不上」指针，松手瞬间的判定会失准 */
+.prop.dragging{cursor:grabbing;z-index:20;transition:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.22))}
+.prop.used{opacity:.28;pointer-events:none;filter:grayscale(1)}
+.prop svg{width:100%;height:100%;display:block;pointer-events:none}
+
+/* ========== S4 干杯 ========== */
+.cheers-stage{
+  position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:2px;
+}
+.beer{
+  width:min(104px,27%);touch-action:none;transition:transform .3s;
+  filter:drop-shadow(0 10px 16px rgba(120,90,30,.25));
+}
+.beer svg{width:100%;display:block}
+#beerL{cursor:grab}
+#beerL.dragging{cursor:grabbing}
+.cheers-word{
+  position:absolute;left:50%;top:16%;transform:translate(-50%,0) rotate(-6deg);
+  font-size:30px;color:var(--rose);opacity:0;transition:.4s;
+}
+.cheers-word.on{opacity:1;animation:pop .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{0%{transform:translate(-50%,0) rotate(-6deg) scale(.4)}100%{transform:translate(-50%,0) rotate(-6deg) scale(1)}}
+.foam{
+  position:absolute;border-radius:50%;background:#FFFDF6;
+  box-shadow:0 1px 2px rgba(0,0,0,.08);pointer-events:none;
+}
+
+/* ========== S5 胶卷 ========== */
+.film-strip{
+  margin-top:14px;flex:1;
+  display:flex;align-items:center;gap:14px;
+  overflow-x:auto;overflow-y:hidden;
+  scrollbar-width:none;padding:8px 0;
+  -webkit-overflow-scrolling:touch;
+  scroll-snap-type:x proximity;
+}
+.film-strip::-webkit-scrollbar{display:none}
+.reel{
+  flex:0 0 auto;scroll-snap-align:center;
+  width:52%;padding:14px 0;
+  background:
+    repeating-linear-gradient(90deg,#3A3835 0 7px,transparent 7px 19px) top center/100% 9px no-repeat,
+    repeating-linear-gradient(90deg,#3A3835 0 7px,transparent 7px 19px) bottom center/100% 9px no-repeat,
+    #3A3835;
+  transition:transform .5s;
+}
+.reel .frame{
+  margin:0 5px;background:#EFE6D2;aspect-ratio:1/1.24;overflow:hidden;
+  filter:invert(1) hue-rotate(180deg) saturate(1.35) contrast(.92) brightness(1.04);
+  transition:filter .9s ease;
+}
+.reel.dev .frame{filter:none}
+.reel .frame svg{width:100%;height:100%;display:block}
+/* 真实照片：不套负片滤镜，直接正常显示，保留"显影"的淡入过渡 */
+.reel .frame.photo{filter:none;background:#0c0c0c}
+.reel .frame.photo img{width:100%;height:100%;display:block;object-fit:cover}
+.reel .cap{
+  color:#CFC7B8;font-size:9px;text-align:center;margin-top:9px;letter-spacing:.08em;
+  filter:none;
+}
+
+/* ========== S6 旅行手账 ========== */
+/* SVG 是替换元素，只写 inset:0 不会被拉伸，要显式给宽高，否则只有 400x700 的固有尺寸 */
+.map-bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.5}
+.route{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.polaroid{
+  position:absolute;background:#fff;padding:6px 6px 8px;
+  box-shadow:0 8px 20px rgba(80,60,40,.18);
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1);
+}
+.polaroid:hover,.polaroid:active{transform:scale(1.06) rotate(0deg) !important;z-index:9}
+.polaroid .img{background:#EFE6D2;width:100%;aspect-ratio:3/4}
+.polaroid .img svg{width:100%;height:100%;display:block}
+.polaroid .img img{width:100%;height:100%;display:block;object-fit:cover}
+.polaroid .cap{font-size:9.5px;color:#6B655C;text-align:center;margin-top:5px;letter-spacing:.06em}
+.pin{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--rose);box-shadow:0 2px 5px rgba(0,0,0,.3);z-index:2}
+
+/* ========== S7 拉霸机 ========== */
+.slot-row{flex:1;display:flex;align-items:center;justify-content:center;gap:0;position:relative}
+/* 券有自己的定位容器：在拉杆右侧独立一列，不再压到机器和拉杆上。
+   容器高度为 0（券全是绝对定位），JS 里按券列实际高度把整列上移一半，与机器视觉居中 */
+#ticketBox{position:relative;width:min(124px,34%);flex:0 0 auto;align-self:center;z-index:5}
+.slot-machine{
+  width:min(172px,46%);border-radius:12px 12px 8px 8px;
+  background:linear-gradient(#E8536E,#C93B57);
+  border:3px solid #8E2440;
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.18), 0 14px 26px rgba(120,20,40,.28);
+  overflow:hidden;position:relative;
+}
+.slot-hat{
+  height:74px;border-radius:86px 86px 0 0;
+  background:linear-gradient(#E8536E,#D8456B);
+  border-bottom:3px solid #8E2440;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  color:#FFF0D8;
+}
+.slot-hat .l1{font-family:"Marker Felt",cursive;font-size:19px;letter-spacing:.14em;line-height:1}
+.slot-hat .l2{font-size:9px;letter-spacing:.3em;opacity:.85;margin-top:3px}
+.slot-jackpot{
+  margin:6px;background:#F2C14E;color:#8E2440;
+  font-family:"Marker Felt",cursive;font-size:17px;letter-spacing:.1em;
+  text-align:center;padding:4px 0;border:2px dashed #C08A22;
+}
+.reels{display:flex;gap:5px;padding:0 7px 7px}
+.reel-cell{
+  flex:1;aspect-ratio:1/1.1;background:#FFF8EC;border:2px solid #8E2440;border-radius:4px;
+  display:grid;place-items:center;font-size:22px;overflow:hidden;
+}
+.slot-bottom{
+  border-top:2px solid #8E2440;padding:7px 4px 10px;text-align:center;
+  font-family:"Marker Felt",cursive;font-size:9px;line-height:1.35;
+  color:#FFF0D8;letter-spacing:.06em;
+}
+.lever{
+  width:26px;position:relative;height:150px;touch-action:none;
+  display:flex;flex-direction:column;align-items:center;
+  cursor:grab;margin-left:-4px;
+}
+.lever.dragging{cursor:grabbing}
+.lever-arm{position:absolute;top:10px;left:50%;width:4px;height:96px;margin-left:-2px;background:#B9B2A6;border-radius:3px}
+.lever-ball{
+  position:absolute;top:-4px;left:50%;margin-left:-14px;width:28px;height:28px;border-radius:50%;
+  z-index:2;   /* 必须压在拉杆上面，否则球心被杆子挡住，抓不住 */
+  background:radial-gradient(circle at 34% 30%,#FF8FA0,#D8456B 60%,#9E2038);
+  box-shadow:0 4px 10px rgba(0,0,0,.25);
+}
+.ticket{
+  position:absolute;right:0;width:100%;pointer-events:none;background:#FFF6EE;
+  border-radius:5px;padding:9px 10px;box-shadow:0 8px 18px rgba(120,60,50,.22);
+  border:1px solid #F0CFC4;
+  transition:transform .8s cubic-bezier(.34,1.3,.5,1),opacity .5s;
+}
+.ticket .tk-top{display:flex;justify-content:space-between;font-size:7.5px;color:#B98A7A;letter-spacing:.06em;font-family:"Marker Felt",cursive}
+.ticket .tk-name{font-size:14px;color:#C93B57;margin-top:5px;letter-spacing:.04em;font-weight:600}
+.ticket .tk-desc{font-size:8.5px;color:#8B7B72;margin-top:3px;line-height:1.5}
+.ticket.gold{background:#FDF3D8;border-color:#E8CE94}
+.ticket.gold .tk-name{color:#A87A18}
+
+/* ========== S10 结尾 ========== */
+.final-photo{
+  width:100%;max-width:260px;margin:0 auto;
+  background:#fff;padding:9px 9px 42px;box-shadow:0 14px 34px rgba(80,60,40,.2);
+  transform:rotate(2deg);
+}
+.final-photo .img{background:#fff;aspect-ratio:880/602}
+.final-photo .img img{width:100%;height:100%;display:block;object-fit:cover}
+.final-photo .cap{font-size:11px;color:#7A736A;text-align:center;margin-top:8px;letter-spacing:.06em}
+.letter{
+  background:#FFFDF6;border:1px solid #E8DFC9;border-radius:4px;
+  padding:14px 16px;margin-top:16px;font-size:12.5px;line-height:1.95;color:#3A3630;
+  box-shadow:0 4px 14px rgba(120,100,70,.08);
+}
+.letter .sign{text-align:right;margin-top:6px;font-size:12px;color:#7A736A}
+
+/* 顶部小工具 */
+.topline{
+  position:absolute;left:0;right:0;top:0;padding:14px 20px 0;
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:10.5px;color:#B3A896;letter-spacing:.1em;z-index:40;
+  pointer-events:none;
+}
+
+/* ========== 背景音乐控制 ========== */
+#musicBtn{
+  position:absolute;z-index:60;
+  left:14px;bottom:calc(9px + env(safe-area-inset-bottom));
+  width:32px;height:32px;padding:0;
+  border-radius:10px;
+  border:1px solid rgba(122,98,62,.16);
+  background:rgba(255,253,246,.6);
+  -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+  display:grid;place-items:center;
+  cursor:pointer;
+  opacity:.5;
+  transition:opacity .35s ease,transform .16s ease;
+}
+#musicBtn:hover{opacity:.85}
+#musicBtn:active{transform:scale(.9)}
+#musicBtn.on{opacity:.7}
+#musicBtn .mb-eq{display:flex;align-items:flex-end;gap:2.5px;height:13px}
+#musicBtn .mb-eq i{
+  display:block;width:2.5px;height:5px;border-radius:2px;
+  background:var(--rose,#D8456B);
+  transition:height .3s ease,background .3s ease;
+}
+#musicBtn.on .mb-eq i{animation:eqbar .92s ease-in-out infinite}
+#musicBtn.on .mb-eq i:nth-child(2){animation-delay:.16s;height:12px}
+#musicBtn.on .mb-eq i:nth-child(3){animation-delay:.32s;height:8px}
+@keyframes eqbar{0%,100%{height:4px}50%{height:13px}}
+#musicBtn.off .mb-eq i{height:4px;background:#BCB19C}
+#musicBtn.off::after{
+  content:"";position:absolute;width:18px;height:1.5px;
+  background:#A89B84;border-radius:2px;transform:rotate(-40deg);
+}
+#musicBtn.missing .mb-eq{display:none}
+#musicBtn.missing::before{content:"+";font-size:15px;line-height:1;color:#A89B84;font-weight:300}
+#musicBtn.need{opacity:.95;animation:needPulse 1.7s ease-in-out infinite}
+@keyframes needPulse{0%,100%{box-shadow:0 0 0 0 rgba(216,69,107,.42)}55%{box-shadow:0 0 0 7px rgba(216,69,107,0)}}
+
+#trackToast{
+  position:absolute;z-index:59;
+  left:14px;bottom:calc(48px + env(safe-area-inset-bottom));
+  max-width:calc(100% - 110px);
+  display:inline-flex;align-items:center;
+  padding:6px 13px;border-radius:99px;
+  background:rgba(44,42,38,.84);color:#F7F2E7;
+  -webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);
+  font-size:11px;letter-spacing:.05em;line-height:1.4;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  opacity:0;transform:translateY(7px);pointer-events:none;
+  transition:opacity .42s ease,transform .48s cubic-bezier(.22,1,.36,1);
+}
+#trackToast.show{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- 复用图形 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="baby-a" viewBox="0 0 100 100">
+    <rect width="100" height="100" fill="#EFE6D2"/>
+    <circle cx="50" cy="56" r="33" fill="#F7D9C4"/>
+    <path d="M50 21c-19 0-33 12-33 27 0-9 9-16 33-16s33 7 33 16c0-15-14-27-33-27z" fill="#6B5644"/>
+    <ellipse cx="29" cy="64" rx="7.5" ry="4.8" fill="#F0A0A6" opacity=".5"/>
+    <ellipse cx="71" cy="64" rx="7.5" ry="4.8" fill="#F0A0A6" opacity=".5"/>
+    <circle cx="39" cy="56" r="3.4" fill="#3A2E28"/>
+    <circle cx="61" cy="56" r="3.4" fill="#3A2E28"/>
+    <path d="M45 68q5 5 10 0" stroke="#C4707A" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M14 100q8-18 36-18t36 18z" fill="#8FBFA8"/>
+  </symbol>
+  <symbol id="baby-b" viewBox="0 0 100 100">
+    <rect width="100" height="100" fill="#EFE6D2"/>
+    <circle cx="50" cy="56" r="33" fill="#FBE2CE"/>
+    <path d="M50 20c-20 0-34 13-34 29 0-10 10-18 34-18s34 8 34 18c0-16-14-29-34-29z" fill="#4A3A2C"/>
+    <circle cx="18" cy="34" r="7" fill="#4A3A2C"/><circle cx="82" cy="34" r="7" fill="#4A3A2C"/>
+    <ellipse cx="29" cy="64" rx="7.5" ry="4.8" fill="#F5A8AE" opacity=".55"/>
+    <ellipse cx="71" cy="64" rx="7.5" ry="4.8" fill="#F5A8AE" opacity=".55"/>
+    <circle cx="39" cy="56" r="3.4" fill="#3A2E28"/>
+    <circle cx="61" cy="56" r="3.4" fill="#3A2E28"/>
+    <ellipse cx="50" cy="69" rx="4" ry="3.4" fill="#C4707A"/>
+    <path d="M14 100q8-18 36-18t36 18z" fill="#F2C6CE"/>
+  </symbol>
+  <symbol id="birthday-hat" viewBox="0 0 100 100">
+    <path d="M50 6 78 82H22z" fill="#7CB3EC" stroke="#2F5C96" stroke-width="2"/>
+    <circle cx="50" cy="8" r="6" fill="#F2C14E"/>
+    <circle cx="56" cy="34" r="3.4" fill="#FFF" opacity=".95"/>
+    <circle cx="45" cy="52" r="3.4" fill="#FFF" opacity=".95"/>
+    <circle cx="58" cy="66" r="3.4" fill="#FFF" opacity=".95"/>
+    <circle cx="43" cy="30" r="2.6" fill="#FFF" opacity=".8"/>
+    <circle cx="61" cy="48" r="2.6" fill="#FFF" opacity=".8"/>
+  </symbol>
+  <symbol id="sunnies" viewBox="0 0 120 40">
+    <rect x="2" y="8" width="50" height="24" rx="5" fill="#1E1C1A"/>
+    <rect x="68" y="8" width="50" height="24" rx="5" fill="#1E1C1A"/>
+    <rect x="52" y="16" width="16" height="5" fill="#1E1C1A"/>
+    <path d="M2 12 0 6M118 12l2-6" stroke="#1E1C1A" stroke-width="4" stroke-linecap="round"/>
+    <path d="M8 14l14 12M14 12l12 10" stroke="#fff" stroke-width="2" opacity=".22" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<div id="rotateTip"><span>📱</span>把手机竖过来<br>这样好看一点</div>
+
+<div id="app">
+  <aside class="deco" id="decoL"></aside>
+
+<div id="stage">
+  <div class="paper"></div>
+  <div id="bar"></div>
+
+  <button id="musicBtn" type="button" aria-label="背景音乐" aria-pressed="true">
+    <span class="mb-eq"><i></i><i></i><i></i></span>
+  </button>
+  <div id="trackToast"><span class="tt-name"></span></div>
+
+  <!-- ============ S0 开场 ============ -->
+  <section class="scene active" id="s0">
+    <svg class="bunting" viewBox="0 0 400 56" preserveAspectRatio="none">
+      <path d="M0 6Q100 34 200 12T400 20" stroke="#C9B89A" stroke-width="1.2" fill="none"/>
+      <g>
+        <polygon points="16,10 40,13 28,38" fill="#E8506B"/>
+        <polygon points="56,18 80,17 68,42" fill="#F2A03C"/>
+        <polygon points="96,24 120,21 108,44" fill="#E9C46A"/>
+        <polygon points="136,22 160,17 148,41" fill="#2F7D6B"/>
+        <polygon points="176,15 200,13 188,37" fill="#3C5DA8"/>
+        <polygon points="216,12 240,13 228,37" fill="#D8456B"/>
+        <polygon points="256,14 280,16 268,40" fill="#E9C46A"/>
+        <polygon points="296,18 320,18 308,42" fill="#2F7D6B"/>
+        <polygon points="336,21 360,19 348,43" fill="#E8506B"/>
+      </g>
+    </svg>
+
+    <div class="lock">
+      <div class="lock-date" id="lockDate">1月2日 星期六</div>
+    </div>
+
+    <figure class="snap">
+      <picture>
+        <source srcset="./photos/first-scene.webp" type="image/webp">
+        <img src="./photos/first-scene.png" alt="捧着蛋糕吹蜡烛的样子" width="480" height="480">
+      </picture>
+    </figure>
+
+    <div class="note-card">
+      <div class="who">mark</div>
+      <div class="time">现在</div>
+      生日快乐！以后的每一个生日，都想陪你过。
+    </div>
+
+    <button class="cta" id="startBtn">轻 触 开 始</button>
+  </section>
+
+  <!-- ============ S1 许愿 ============ -->
+  <section class="scene" id="s1">
+    <div class="topline"><span>01 / 07</span><span>WISH</span></div>
+    <div class="center-col">
+      <div class="headline hand">闭上眼睛，许个愿吧</div>
+      <div class="subline">按住画面 · 许完再松手</div>
+
+      <div class="cake-wrap" id="cake1">
+        <div class="glow" id="glow1"></div>
+        <svg viewBox="0 0 240 190">
+          <ellipse cx="120" cy="176" rx="96" ry="9" fill="#E7DBC3"/>
+          <!-- 盘子 -->
+          <ellipse cx="120" cy="168" rx="86" ry="9" fill="#FFFDF6" stroke="#E5D9C1"/>
+          <!-- 下层 -->
+          <rect x="42" y="126" width="156" height="40" rx="8" fill="#FFF8EC" stroke="#E3D6BA" stroke-width="1.4"/>
+          <path d="M42 134q7 7 14 0t14 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0" stroke="#F3B7C4" stroke-width="3.4" fill="none"/>
+          <!-- 中层 -->
+          <rect x="56" y="96" width="128" height="32" rx="7" fill="#FFFDF6" stroke="#E3D6BA" stroke-width="1.4"/>
+          <path d="M56 103q7 6 14 0t14 0 14 0 14 0 14 0 14 0 14 0 14 0" stroke="#E8A0B4" stroke-width="3" fill="none"/>
+          <!-- 上层 -->
+          <rect x="70" y="74" width="100" height="24" rx="6" fill="#FFF8EC" stroke="#E3D6BA" stroke-width="1.4"/>
+          <!-- 奶油 -->
+          <path d="M70 78q8-8 16 0t16 0 16 0 16 0 16 0 16 0" fill="#FFFDF6" stroke="#E3D6BA"/>
+          <!-- 装饰 -->
+          <g fill="#D8456B"><circle cx="88" cy="90" r="3"/><circle cx="120" cy="88" r="3"/><circle cx="152" cy="90" r="3"/><circle cx="104" cy="112" r="3.4"/><circle cx="140" cy="112" r="3.4"/><circle cx="70" cy="146" r="3.4"/><circle cx="170" cy="146" r="3.4"/></g>
+          <g fill="#F2C14E"><circle cx="104" cy="90" r="2.4"/><circle cx="136" cy="90" r="2.4"/><circle cx="120" cy="114" r="2.6"/><circle cx="100" cy="146" r="2.6"/><circle cx="140" cy="146" r="2.6"/></g>
+          <g fill="#2F7D6B"><circle cx="80" cy="112" r="2.6"/><circle cx="160" cy="112" r="2.6"/></g>
+          <!-- 蜡烛 -->
+          <g id="candles1">
+            <rect x="104" y="40" width="7" height="34" rx="3" fill="#F7C6D4" stroke="#E39BAE" stroke-width="1"/>
+            <rect x="118" y="34" width="7" height="40" rx="3" fill="#C9DEF5" stroke="#9FBFDF" stroke-width="1"/>
+            <rect x="132" y="40" width="7" height="34" rx="3" fill="#F7E0A8" stroke="#DDC077" stroke-width="1"/>
+            <g stroke="#8C857A" stroke-width="1.2"><path d="M107.5 40v-4M121.5 34v-4M135.5 40v-4"/></g>
+          </g>
+        </svg>
+        <div class="flames" id="flames1">
+          <div class="flame" style="left:calc(45.4% );top:calc(9%)"></div>
+          <div class="flame" style="left:calc(51.2%);top:calc(5.5%)"></div>
+          <div class="flame" style="left:calc(57%  );top:calc(9%)"></div>
+        </div>
+        <div class="hold-ring"><i></i></div>
+        <div class="pointer" style="right:-6px;bottom:-44px;font-size:20px">👆</div>
+      </div>
+
+      <div class="hint" style="text-align:center;margin-top:34px;max-width:230px">
+        今年想许的愿望，可以贪心一点<br>反正我都在
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ S2 吹蜡烛 ============ -->
+  <section class="scene" id="s2">
+    <div class="topline"><span>02 / 07</span><span>BLOW</span></div>
+    <div class="center-col">
+      <div class="headline hand">许好了！现在，吹蜡烛</div>
+      <div class="subline" id="blowTip">对着屏幕吹一口气</div>
+
+      <div class="cake-wrap" id="cake2">
+        <div class="glow on" id="glow2"></div>
+        <svg viewBox="0 0 240 190">
+          <ellipse cx="120" cy="176" rx="96" ry="9" fill="#E7DBC3"/>
+          <ellipse cx="120" cy="168" rx="86" ry="9" fill="#FFFDF6" stroke="#E5D9C1"/>
+          <rect x="42" y="126" width="156" height="40" rx="8" fill="#FFF8EC" stroke="#E3D6BA" stroke-width="1.4"/>
+          <path d="M42 134q7 7 14 0t14 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0" stroke="#F3B7C4" stroke-width="3.4" fill="none"/>
+          <rect x="56" y="96" width="128" height="32" rx="7" fill="#FFFDF6" stroke="#E3D6BA" stroke-width="1.4"/>
+          <path d="M56 103q7 6 14 0t14 0 14 0 14 0 14 0 14 0 14 0 14 0" stroke="#E8A0B4" stroke-width="3" fill="none"/>
+          <rect x="70" y="74" width="100" height="24" rx="6" fill="#FFF8EC" stroke="#E3D6BA" stroke-width="1.4"/>
+          <path d="M70 78q8-8 16 0t16 0 16 0 16 0 16 0 16 0" fill="#FFFDF6" stroke="#E3D6BA"/>
+          <g fill="#D8456B"><circle cx="88" cy="90" r="3"/><circle cx="120" cy="88" r="3"/><circle cx="152" cy="90" r="3"/><circle cx="104" cy="112" r="3.4"/><circle cx="140" cy="112" r="3.4"/><circle cx="70" cy="146" r="3.4"/><circle cx="170" cy="146" r="3.4"/></g>
+          <g fill="#F2C14E"><circle cx="104" cy="90" r="2.4"/><circle cx="136" cy="90" r="2.4"/><circle cx="120" cy="114" r="2.6"/><circle cx="100" cy="146" r="2.6"/><circle cx="140" cy="146" r="2.6"/></g>
+          <g fill="#2F7D6B"><circle cx="80" cy="112" r="2.6"/><circle cx="160" cy="112" r="2.6"/></g>
+          <g>
+            <rect x="104" y="40" width="7" height="34" rx="3" fill="#F7C6D4" stroke="#E39BAE" stroke-width="1"/>
+            <rect x="118" y="34" width="7" height="40" rx="3" fill="#C9DEF5" stroke="#9FBFDF" stroke-width="1"/>
+            <rect x="132" y="40" width="7" height="34" rx="3" fill="#F7E0A8" stroke="#DDC077" stroke-width="1"/>
+            <g stroke="#8C857A" stroke-width="1.2"><path d="M107.5 40v-4M121.5 34v-4M135.5 40v-4"/></g>
+          </g>
+        </svg>
+        <div class="flames" id="flames2">
+          <div class="flame on" style="left:45.4%;top:9%"></div>
+          <div class="flame on" style="left:51.2%;top:5.5%"></div>
+          <div class="flame on" style="left:57%;top:9%"></div>
+        </div>
+      </div>
+
+      <div id="micBar" style="width:160px;height:4px;background:rgba(44,42,38,.1);border-radius:9px;margin-top:26px;overflow:hidden">
+        <div id="micFill" style="height:100%;width:0;background:linear-gradient(90deg,#8DD35F,#D9A03C);transition:width .08s"></div>
+      </div>
+      <button class="cta" id="blowFallback" style="margin-top:20px;display:none;background:#3A3630">
+        点我吹
+      </button>
+      <div class="hint" style="text-align:center;margin-top:14px" id="blowNote">
+        真的对着手机吹也行，麦克风能听见
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ S3 戴帽子墨镜 ============ -->
+  <section class="scene" id="s3">
+    <div class="topline"><span>03 / 07</span><span>DRESS UP</span></div>
+    <div style="margin-top:6px">
+      <div class="headline hand" style="font-size:21px">先打扮一下</div>
+      <div class="subline">把帽子和墨镜拖到脸上</div>
+    </div>
+
+    <div class="photo-drop" id="drop">
+      <picture>
+        <source srcset="./photos/dress-up.webp" type="image/webp">
+        <img class="shot" src="./photos/dress-up.jpg" alt="低着头的小朋友" width="900" height="900">
+      </picture>
+      <svg class="slot" id="slot-hat" viewBox="0 0 100 100"><use href="#birthday-hat"/></svg>
+      <svg class="slot" id="slot-glasses" viewBox="0 0 120 40"><use href="#sunnies"/></svg>
+    </div>
+
+    <div class="hint" style="text-align:center;margin-top:14px">
+      帽子戴得有点歪，但真的好可爱噢～
+    </div>
+
+    <div class="prop-tray">
+      <div class="prop" data-type="hat"><svg viewBox="0 0 100 100"><use href="#birthday-hat"/></svg></div>
+      <div class="prop" data-type="glasses" style="width:74px"><svg viewBox="0 0 120 40"><use href="#sunnies"/></svg></div>
+    </div>
+  </section>
+
+  <!-- ============ S4 干杯 ============ -->
+  <section class="scene" id="s4">
+    <div class="topline"><span>04 / 07</span><span>CHEERS</span></div>
+    <div style="text-align:center;margin-top:4px">
+      <div class="headline hand" style="font-size:22px;letter-spacing:.1em">HBD to my boy</div>
+      <div class="subline">拖动左边那杯，去碰右边那杯</div>
+    </div>
+
+    <div class="cheers-stage">
+      <div class="cheers-word en-hand" id="cheersWord">干杯！</div>
+      <div style="position:absolute;left:4%;bottom:6%;font-size:11px;color:#B7AC98;transform:rotate(-4deg)" class="hand">碰一下，今年的第一杯</div>
+      <div class="beer" id="beerL">
+        <svg viewBox="0 0 110 160">
+          <path d="M24 46h56l-6 100a8 8 0 0 1-8 7H38a8 8 0 0 1-8-7z" fill="#E3A64B" opacity=".9"/>
+          <path d="M24 46h56l-1.5 26H25.5z" fill="#F6D79A"/>
+          <ellipse cx="52" cy="46" rx="28" ry="9" fill="#FFFDF6"/>
+          <ellipse cx="52" cy="43" rx="26" ry="8" fill="#F9F3E4"/>
+          <circle cx="38" cy="41" r="7" fill="#FFFDF6"/><circle cx="52" cy="36" r="8" fill="#FFFDF6"/>
+          <circle cx="66" cy="41" r="7" fill="#FFFDF6"/><circle cx="46" cy="44" r="5" fill="#FFFDF6"/>
+          <circle cx="58" cy="44" r="5" fill="#FFFDF6"/>
+          <rect x="34" y="80" width="36" height="30" rx="4" fill="#FFFDF6" opacity=".28"/>
+          <circle cx="42" cy="92" r="3" fill="#FFF" opacity=".5"/><circle cx="52" cy="100" r="3" fill="#FFF" opacity=".5"/>
+          <circle cx="60" cy="88" r="2.4" fill="#FFF" opacity=".5"/>
+        </svg>
+      </div>
+      <div class="beer" id="beerR">
+        <svg viewBox="0 0 110 160">
+          <path d="M24 46h56l-6 100a8 8 0 0 1-8 7H38a8 8 0 0 1-8-7z" fill="#E3A64B" opacity=".9"/>
+          <path d="M24 46h56l-1.5 26H25.5z" fill="#F6D79A"/>
+          <ellipse cx="52" cy="46" rx="28" ry="9" fill="#FFFDF6"/>
+          <ellipse cx="52" cy="43" rx="26" ry="8" fill="#F9F3E4"/>
+          <circle cx="38" cy="41" r="7" fill="#FFFDF6"/><circle cx="52" cy="36" r="8" fill="#FFFDF6"/>
+          <circle cx="66" cy="41" r="7" fill="#FFFDF6"/><circle cx="46" cy="44" r="5" fill="#FFFDF6"/>
+          <circle cx="58" cy="44" r="5" fill="#FFFDF6"/>
+          <rect x="34" y="80" width="36" height="30" rx="4" fill="#FFFDF6" opacity=".28"/>
+          <circle cx="42" cy="92" r="3" fill="#FFF" opacity=".5"/><circle cx="52" cy="100" r="3" fill="#FFF" opacity=".5"/>
+          <circle cx="60" cy="88" r="2.4" fill="#FFF" opacity=".5"/>
+        </svg>
+      </div>
+    </div>
+    <div class="pointer" style="left:22%;bottom:26%">👆</div>
+  </section>
+
+  <!-- ============ S5 胶卷 ============ -->
+  <section class="scene" id="s5">
+    <div class="topline"><span>05 / 07</span><span>FILM</span></div>
+    <div style="margin-top:4px">
+      <div class="headline hand" style="font-size:21px">这一卷，是我们的日常</div>
+      <div class="subline">左右拉一拉 · 一张一张看</div>
+    </div>
+    <div class="film-strip" id="filmStrip">
+      <div class="reel"><div class="frame photo"><img src="./photos/film/film-01.webp" alt="日常 1" loading="eager"></div></div>
+      <div class="reel"><div class="frame photo"><img src="./photos/film/film-02.webp" alt="日常 2" loading="eager"></div></div>
+      <div class="reel"><div class="frame photo"><img src="./photos/film/film-03.webp" alt="日常 3" loading="eager"></div></div>
+      <div class="reel"><div class="frame photo"><img src="./photos/film/film-04.webp" alt="日常 4" loading="eager"></div></div>
+      <div class="reel"><div class="frame photo"><img src="./photos/film/film-05.webp" alt="日常 5" loading="eager"></div></div>
+      <div class="reel"><div class="frame photo"><img src="./photos/film/film-06.webp" alt="日常 6" loading="eager"></div></div>
+      <div class="reel"><div class="frame photo"><img src="./photos/film/film-07.webp" alt="日常 7" loading="eager"></div></div>
+      <div class="reel"><div class="frame photo"><img src="./photos/film/film-08.webp" alt="日常 8" loading="eager"></div></div>
+      <div class="reel"><div class="frame photo"><img src="./photos/film/film-09.webp" alt="日常 9" loading="eager"></div></div>
+      <div class="reel"><div class="frame photo"><img src="./photos/film/film-10.webp" alt="日常 10" loading="eager"></div></div>
+      <div class="reel"><div class="frame photo"><img src="./photos/film/film-11.webp" alt="日常 11" loading="eager"></div></div>
+    </div>
+    <div class="hint film-note" style="text-align:center">这一卷会越来越长 · 慢慢拍</div>
+    <button class="next-btn" data-next="6">下一幕 →</button>
+  </section>
+
+  <!-- ============ S6 一起去过的地方 ============ -->
+  <section class="scene" id="s6">
+    <div class="topline"><span>06 / 07</span><span>PLACES</span></div>
+    <!-- 地图底纹 -->
+    <svg class="map-bg" viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice">
+      <rect width="400" height="700" fill="#EAF0EA"/>
+      <g stroke="#C9D6C9" stroke-width=".7" opacity=".9">
+        <path d="M0 70h400M0 140h400M0 210h400M0 280h400M0 350h400M0 420h400M0 490h400M0 560h400M0 630h400"/>
+        <path d="M50 0v700M110 0v700M170 0v700M230 0v700M290 0v700M350 0v700"/>
+      </g>
+      <g fill="#D5E3D5" opacity=".95">
+        <path d="M40 120q40-40 90-20t50 60-40 70-80-10-30-60z"/>
+        <path d="M250 90q60-30 100 10t-10 80-80 30-40-60z"/>
+        <path d="M60 380q50-30 90 10t-10 90-70 30-40-70z"/>
+        <path d="M230 420q50-40 100-10t20 90-80 50-60-60z"/>
+        <path d="M90 600q60-20 90 20t-20 60-70 10z"/>
+      </g>
+      <g stroke="#B7C7B7" stroke-width=".8" fill="none" opacity=".7">
+        <circle cx="200" cy="350" r="140"/><circle cx="200" cy="350" r="210"/>
+      </g>
+    </svg>
+
+    <div style="margin-top:4px;position:relative;z-index:2">
+      <div class="headline hand" style="font-size:20px">这里是我们去过的地方</div>
+      <div class="subline">点开看看 · 那天拍了什么</div>
+    </div>
+
+    <div style="flex:1;position:relative">
+      <svg class="route" viewBox="0 0 400 620" preserveAspectRatio="xMidYMid slice">
+        <path d="M120 430q60-120 150-90t90-140" stroke="#D8456B" stroke-width="1.8" fill="none"
+              stroke-dasharray="6 7" stroke-linecap="round" opacity=".8"/>
+        <g transform="translate(348 190) rotate(22)">
+          <path d="M0-12 5-2 14 1 5 3 0 12-5 3-14 1-5-2z" fill="#D8456B"/>
+        </g>
+      </svg>
+
+      <div class="pin" style="left:26%;top:66%"></div>
+      <div class="polaroid" style="left:8%;top:22%;width:168px;transform:rotate(-7deg)">
+        <div class="img"><img src="./photos/places/place-01.webp" alt="走过的路" loading="eager"></div>
+      </div>
+      <div class="polaroid" style="right:6%;top:6%;width:156px;transform:rotate(6deg)">
+        <div class="img"><img src="./photos/places/place-02.webp" alt="草地和森林" loading="eager"></div>
+      </div>
+      <div class="polaroid" style="left:30%;bottom:6%;width:177px;transform:rotate(3deg)">
+        <div class="img"><img src="./photos/places/place-03.webp" alt="一起吃的下午茶" loading="eager"></div>
+      </div>
+    </div>
+    <div class="pointer" style="left:52%;top:44%">👆</div>
+    <button class="next-btn" data-next="7">继续 →</button>
+  </section>
+
+  <!-- ============ S7 拉霸机抽券 ============ -->
+  <section class="scene" id="s7">
+    <div class="topline"><span>07 / 07</span><span>JACKPOT</span></div>
+    <div style="margin-top:4px">
+      <div class="headline hand" style="font-size:20px">你的专属券，拉一下就有</div>
+      <div class="subline">券的内容，都是我欠你的</div>
+    </div>
+
+    <div class="slot-row">
+      <div class="slot-machine">
+        <div class="slot-hat">
+          <div class="l1">LOVE</div>
+          <div class="l2">· w i n s ·</div>
+        </div>
+        <div class="slot-jackpot">JACKPOT</div>
+        <div class="reels">
+          <div class="reel-cell" id="r0">♥</div>
+          <div class="reel-cell" id="r1">♥</div>
+          <div class="reel-cell" id="r2">♦</div>
+        </div>
+        <div class="slot-bottom">TAKE THE RISK<br>OR LOSE<br>THE CHANCE</div>
+      </div>
+
+      <div class="lever" id="lever">
+        <div class="lever-ball" id="leverBall"></div>
+        <div class="lever-arm"></div>
+      </div>
+
+      <div id="ticketBox"></div>
+    </div>
+
+    <div class="hint" style="text-align:center" id="slotTip">往下拉拉杆 · 每人限三次</div>
+    <div class="slot-actions">
+      <button class="save-btn" id="saveTickets">保存这三张券</button>
+      <button class="next-btn" data-next="8" id="slotNext" style="display:none">一起开启美好未来吧</button>
+    </div>
+  </section>
+
+  <!-- ============ S10 结尾 ============ -->
+  <section class="scene" id="s10">
+    <svg class="bunting" viewBox="0 0 400 56" preserveAspectRatio="none" style="opacity:.9">
+      <path d="M0 8Q100 32 200 12T400 22" stroke="#C9B89A" stroke-width="1.2" fill="none"/>
+      <polygon points="80,16 104,18 92,42" fill="#E9C46A"/>
+      <polygon points="140,14 164,12 152,36" fill="#2F7D6B"/>
+      <polygon points="200,11 224,12 212,36" fill="#E8506B"/>
+      <polygon points="260,14 284,16 272,40" fill="#3C5DA8"/>
+      <polygon points="320,18 344,18 332,42" fill="#F2A03C"/>
+    </svg>
+
+    <div class="center-col">
+      <div class="final-photo">
+        <div class="img">
+          <img src="./photos/final-kids.webp" alt="我们一起过生日的小时候">
+        </div>
+        <div class="cap">我们两个的小时候 · 生日快乐</div>
+      </div>
+
+      <div class="letter hand">
+        从今天起，<br>
+        每个生日我都陪你过。<br>
+        <div class="sign">—— clh</div>
+      </div>
+
+      <button class="save-btn show" id="saveFinal">保存这张照片</button>
+
+      <button class="cta" id="replayBtn" style="margin-top:20px;background:transparent;color:#8C857A;box-shadow:none;font-size:12px">
+        ↺ 再看一遍
+      </button>
+    </div>
+  </section>
+</div>
+  <aside class="deco" id="decoR"></aside>
+</div>
+
+<script>
+/* =========================================================
+   1. 音效（全部用 Web Audio 合成，不需要音频文件）
+   ========================================================= */
+let AC = null;
+function ac(){
+  if(!AC){ AC = new (window.AudioContext || window.webkitAudioContext)(); }
+  if(AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function tone(freq, dur, type='sine', gain=.14, delay=0, freq2){
+  try{
+    const c = ac(), o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.value = freq;
+    if(freq2) o.frequency.exponentialRampToValueAtTime(freq2, c.currentTime + dur);
+    o.connect(g); g.connect(c.destination);
+    const t = c.currentTime + delay;
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.linearRampToValueAtTime(gain, t + .012);
+    g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.start(t); o.stop(t + dur + .03);
+  }catch(e){}
+}
+function noise(dur=.2, gain=.18, freq=1200, delay=0, q=1){
+  try{
+    const c = ac(), len = Math.floor(c.sampleRate * dur);
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const d = buf.getChannelData(0);
+    for(let i=0;i<len;i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/len, 1.6);
+    const s = c.createBufferSource(); s.buffer = buf;
+    const f = c.createBiquadFilter(); f.type='bandpass'; f.frequency.value = freq; f.Q.value = q;
+    const g = c.createGain(); g.gain.value = gain;
+    s.connect(f); f.connect(g); g.connect(c.destination);
+    s.start(c.currentTime + delay);
+  }catch(e){}
+}
+const SFX = {
+  tap(){ tone(660,.08,'sine',.07); },
+  match(){ noise(.35,.18,700,0,.6); tone(180,.2,'sine',.05,0); },
+  blowOut(){ noise(.55,.22,420,0,.5); },
+  cheer(){ tone(2400,.5,'sine',.10); tone(3100,.42,'sine',.07,.02); noise(.12,.10,4000,.01); },
+  shutter(){ noise(.06,.24,5200,0,1.4); tone(1500,.05,'square',.05,.01); },
+  lever(){ tone(180,.06,'square',.06); },
+  reel(){ tone(520,.03,'square',.03); },
+  fanfare(){ [523,659,784,1047].forEach((f,i)=>tone(f,.35,'triangle',.08,i*.11)); },
+  scratch(){ noise(.045,.05,3200,0,1.2); },
+  whoosh(){ noise(.4,.1,900,0,.4); }
+};
+
+/* =========================================================
+   2. 场景控制
+   ========================================================= */
+const scenes = [...document.querySelectorAll('.scene')];
+const bar = document.getElementById('bar');
+let cur = 0;
+const onEnter = {};
+
+/* ---- 桌面端的左右手写旁白（手机端不显示）----
+   格式："主文案|小字注脚"，想改直接改这个数组 */
+const DECO = [
+  ['生日快乐|1 月 2 日 · 星期六',            '这句话<br>我想第一个说'],
+  ['闭眼的时候|我在旁边看着',                 '你许的愿里<br>我猜有一半跟我有关'],
+  ['一口气吹不灭|就再吹一次',                 '蜡烛灭了<br>愿望就开始生效了'],
+  ['帽子|随便扣上去的',                       '你戴什么都好看<br>这句是真心话'],
+  ['碰杯要用力一点|声音才够响',               '今年第一杯<br>敬我们又长了一岁'],
+  ['这一卷|是我们的日常',                     '慢慢拉 · 每一张都是我们的日常'],
+  ['去过的地方不多|但都是跟你',               '下一站<br>想听你说'],
+  ['专属券|拉一下就有',                       '都是些我欠你的<br>别客气'],
+  ['生日快乐|这是我们的收尾',                 '谢谢你<br>来到我的世界']
+];
+const decoL = document.getElementById('decoL');
+const decoR = document.getElementById('decoR');
+
+function setDeco(n){
+  const d = DECO[n] || ['', ''];
+  /* 序号和页面顶部的 01/07 对齐：封面写 PROLOGUE，结尾写 FIN */
+  const mark = n === 0 ? 'PROLOGUE'
+             : n === 8 ? 'FIN'
+             : String(n).padStart(2, '0') + ' / 07';
+  [[decoL, d[0]], [decoR, d[1]]].forEach(([el, txt], i)=>{
+    if(!el || !txt) return;
+    const [main, sub] = txt.split('|');
+    el.style.opacity = 0;
+    el.style.transform = 'translateY(10px)';
+    setTimeout(()=>{
+      el.innerHTML =
+        `<span class="mark">${mark}</span><br>`
+        + main.replace(/\n/g,'<br>')
+        + (sub ? `<span class="sub">${sub}</span>` : '');
+      el.style.opacity = 1;
+      el.style.transform = 'none';
+    }, 150 + i * 90);
+  });
+}
+
+function go(n){
+  if(n < 0 || n >= scenes.length) return;
+  scenes.forEach((el,i)=> el.classList.toggle('active', i === n));
+  cur = n;
+  bar.style.width = (n / (scenes.length - 1) * 100) + '%';
+  /* 回到某一幕时，把手势提示恢复出来（在幕内点过之后会被隐藏） */
+  scenes[n].querySelectorAll('.pointer').forEach(p=> p.style.display = '');
+  if(onEnter[n]) onEnter[n]();
+  setDeco(n);
+  MUSIC.apply(n);
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('.next-btn').forEach(b=>{
+  b.addEventListener('click', ()=>{ SFX.tap(); go(+b.dataset.next); });
+});
+
+/* =========================================================
+   3. S0 开场
+   ========================================================= */
+document.getElementById('startBtn').addEventListener('click', ()=>{
+  ac(); SFX.whoosh();
+  MUSIC.start();
+  go(1);
+});
+
+/* =========================================================
+   4. S1 许愿（长按 3.2s）
+   【实现要点】pointerdown 起 rAF 计时，松手未满则回退
+   ========================================================= */
+const HOLD_MS = 3200;
+let wishRaf = 0, wishStart = 0, wishDone = false;
+const flames1 = document.getElementById('flames1');
+const glow1 = document.getElementById('glow1');
+const ringAfter = document.querySelector('#s1 .hold-ring');
+
+function setWish(p){
+  flames1.querySelectorAll('.flame').forEach(f=> f.classList.toggle('on', p > .08));
+  glow1.style.opacity = .25 + p * .75;
+  glow1.classList.toggle('on', p > .05);
+  const ring = document.querySelector('#s1 .hold-ring');
+  if(ring) ring.style.setProperty('--clip', (p*100) + '%');
+}
+// 让 ::after 读取变量
+const st = document.createElement('style');
+st.textContent = `.hold-ring::after{clip-path:inset(0 0 calc(100% - var(--clip,0%)) 0) !important;transition:clip-path .08s linear}`;
+document.head.appendChild(st);
+
+function wishTick(){
+  const p = Math.min(1, (performance.now() - wishStart) / HOLD_MS);
+  setWish(p);
+  if(p < 1){ wishRaf = requestAnimationFrame(wishTick); }
+  else{
+    wishDone = true;
+    SFX.match();
+    document.querySelector('#s1 .hold-ring i').style.opacity = 0;
+    setTimeout(()=> go(2), 700);
+  }
+}
+const s1hit = document.getElementById('s1');
+s1hit.addEventListener('pointerdown', e=>{
+  if(wishDone) return;
+  if(e.target.closest('.next-btn')) return;
+  ac(); wishStart = performance.now(); wishTick();
+  /* 一按住就把手指提示收起来，别挡着蜡烛 */
+  const tip = s1hit.querySelector('.pointer');
+  if(tip) tip.style.display = 'none';
+});
+s1hit.addEventListener('pointerup', ()=>{
+  if(wishDone) return;
+  cancelAnimationFrame(wishRaf);
+  setWish(0);
+  flames1.querySelectorAll('.flame').forEach(f=> f.classList.remove('on'));
+  glow1.classList.remove('on');
+});
+s1hit.addEventListener('pointercancel', ()=>{
+  if(wishDone) return;
+  cancelAnimationFrame(wishRaf);
+  setWish(0);
+});
+/* 桌面端鼠标可能在舞台外松开 → 全局兜底，避免进度条卡住 */
+window.addEventListener('pointerup', ()=>{
+  if(cur !== 1 || wishDone || !wishStart) return;
+  cancelAnimationFrame(wishRaf);
+  wishStart = 0;
+  setWish(0);
+  flames1.querySelectorAll('.flame').forEach(f=> f.classList.remove('on'));
+  glow1.classList.remove('on');
+});
+
+/* =========================================================
+   5. S2 吹蜡烛（麦克风）
+   【实现要点】getUserMedia 需要 https 或 localhost；
+   file:// 打开会失败 → 自动降级成「点我吹」
+   ========================================================= */
+const blowTip = document.getElementById('blowTip');
+const micFill = document.getElementById('micFill');
+const micBar = document.getElementById('micBar');
+const blowFallback = document.getElementById('blowFallback');
+const blowNote = document.getElementById('blowNote');
+let blowDone = false;
+let micStream = null, micRaf = 0;
+
+function blowOut(){
+  if(blowDone) return;
+  blowDone = true;
+  SFX.blowOut();
+  document.querySelectorAll('#flames2 .flame').forEach((f,i)=>{
+    f.classList.add('out');
+    setTimeout(()=>{
+      const s = document.createElement('div');
+      s.className = 'smoke go';
+      s.style.left = f.style.left;
+      s.style.top = f.style.top;
+      s.style.position = 'absolute';
+      document.getElementById('cake2').appendChild(s);
+      setTimeout(()=> s.remove(), 1700);
+    }, i*90);
+  });
+  document.getElementById('glow2').classList.remove('on');
+  blowTip.textContent = '愿望已收到 ✓';
+  micBar.style.opacity = 0;
+  blowFallback.style.display = 'none';
+  blowNote.textContent = '';
+  setTimeout(()=>{ if(cur === 2) go(3); }, 1500);
+}
+blowFallback.addEventListener('click', ()=>{ ac(); blowOut(); });
+
+async function initMic(){
+  try{
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('no getUserMedia');
+    micStream = await navigator.mediaDevices.getUserMedia({
+      audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false }
+    });
+    const c = ac();
+    const src = c.createMediaStreamSource(micStream);
+    const an = c.createAnalyser();
+    an.fftSize = 1024; an.smoothingTimeConstant = .6;
+    src.connect(an);
+    const buf = new Uint8Array(an.fftSize);
+    let hot = 0;
+
+    const loop = ()=>{
+      if(blowDone) return;
+      an.getByteTimeDomainData(buf);
+      let sum = 0;
+      for(let i=0;i<buf.length;i++){ const v = (buf[i]-128)/128; sum += v*v; }
+      const rms = Math.sqrt(sum/buf.length);
+      const lvl = Math.min(1, rms / .14);
+      micFill.style.width = (lvl*100) + '%';
+      if(rms > .055){ hot++; } else { hot = Math.max(0, hot-2); }
+      if(hot > 14) blowOut();   // 连续约 0.3s 有气流
+      micRaf = requestAnimationFrame(loop);
+    };
+    loop();
+    blowNote.textContent = '对着手机吹一口气，麦克风能听见';
+  }catch(err){
+    micBar.style.display = 'none';
+    blowFallback.style.display = 'block';
+    blowNote.textContent = '（当前环境用不了麦克风，点按钮也一样）';
+    blowTip.textContent = '点一下吹蜡烛';
+  }
+}
+
+onEnter[2] = ()=>{
+  blowDone = false;
+  micFill.style.width = '0%';
+  micBar.style.opacity = 1;
+  blowTip.textContent = '对着屏幕吹一口气';
+  document.querySelectorAll('#flames2 .flame').forEach(f=>{ f.classList.remove('out'); f.classList.add('on'); });
+  document.getElementById('glow2').classList.add('on');
+  if(!micStream) initMic();
+};
+
+/* =========================================================
+   6. S3 戴帽子 / 墨镜（拖拽吸附）
+   ========================================================= */
+const drop = document.getElementById('drop');
+let dressed = 0;
+
+document.querySelectorAll('.prop').forEach(el=>{
+  let drag = false, sx = 0, sy = 0;
+  el.addEventListener('pointerdown', e=>{
+    drag = true; sx = e.clientX; sy = e.clientY;
+    el.setPointerCapture(e.pointerId);
+    el.classList.add('dragging');
+    SFX.tap();
+  });
+  el.addEventListener('pointermove', e=>{
+    if(!drag) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    el.style.transform = `translate(${dx}px,${dy}px) rotate(${Math.max(-14,Math.min(14,dx*.06))}deg) scale(1.12)`;
+  });
+  el.addEventListener('pointerup', e=>{
+    if(!drag) return;
+    drag = false;
+    el.classList.remove('dragging');
+    const r = el.getBoundingClientRect(), d = drop.getBoundingClientRect();
+    const cx = r.left + r.width/2, cy = r.top + r.height/2;
+    const inside = cx > d.left && cx < d.right && cy > d.top && cy < d.bottom;
+    if(inside){
+      el.classList.add('used');
+      el.style.transform = '';
+      const slot = document.getElementById('slot-' + el.dataset.type);
+      slot.classList.add('on');
+      SFX.cheer();
+      dressed++;
+      if(dressed >= 2){
+        setTimeout(()=>{ go(4); }, 900);
+      }
+    }else{
+      el.style.transform = '';
+    }
+  });
+});
+
+/* =========================================================
+   7. S4 干杯（拖动碰杯）
+   ========================================================= */
+const beerL = document.getElementById('beerL');
+const beerR = document.getElementById('beerR');
+const cheersWord = document.getElementById('cheersWord');
+let cheersDone = false;
+
+function doCheers(){
+  if(cheersDone) return;
+  cheersDone = true;
+  SFX.cheer();
+  cheersWord.classList.add('on');
+  // 泡沫飞溅
+  const stage = document.querySelector('.cheers-stage');
+  const sr = stage.getBoundingClientRect();
+  const lr = beerL.getBoundingClientRect();
+  for(let i=0;i<16;i++){
+    const d = document.createElement('div');
+    d.className = 'foam';
+    const sz = 3 + Math.random()*6;
+    d.style.width = sz+'px'; d.style.height = sz+'px';
+    d.style.left = (lr.right - sr.left - 10) + 'px';
+    d.style.top = (lr.top - sr.top + 40) + 'px';
+    stage.appendChild(d);
+    const ang = (-70 + Math.random()*140) * Math.PI/180;
+    const dist = 30 + Math.random()*70;
+    d.animate([
+      {transform:'translate(0,0) scale(1)', opacity:1},
+      {transform:`translate(${Math.cos(ang)*dist}px, ${-Math.abs(Math.sin(ang))*dist - 10}px) scale(.4)`, opacity:0}
+    ], {duration:700 + Math.random()*400, easing:'cubic-bezier(.2,.7,.3,1)'})
+    .onfinish = ()=> d.remove();
+  }
+  document.querySelectorAll('#s4 .pointer').forEach(p=> p.style.display='none');
+  setTimeout(()=>{ go(5); }, 1900);
+}
+
+(function bindBeer(){
+  let drag = false, sx = 0, sy = 0, ox = 0, oy = 0;
+  beerL.addEventListener('pointerdown', e=>{
+    if(cheersDone) return;
+    drag = true; sx = e.clientX; sy = e.clientY; ox = 0; oy = 0;
+    beerL.setPointerCapture(e.pointerId);
+    beerL.classList.add('dragging');
+    ac();
+  });
+  beerL.addEventListener('pointermove', e=>{
+    if(!drag) return;
+    ox = Math.min(120, Math.max(-20, e.clientX - sx));
+    oy = Math.max(-40, Math.min(40, e.clientY - sy));
+    beerL.style.transform = `translate(${ox}px,${oy}px) rotate(${ox*.12}deg)`;
+    const l = beerL.getBoundingClientRect(), r = beerR.getBoundingClientRect();
+    if(Math.abs((l.right) - r.left) < 34) doCheers();
+  });
+  beerL.addEventListener('pointerup', ()=>{
+    if(!drag) return;
+    drag = false;
+    beerL.classList.remove('dragging');
+    if(!cheersDone) beerL.style.transform = '';
+  });
+})();
+
+onEnter[4] = ()=>{
+  cheersDone = false;
+  cheersWord.classList.remove('on');
+  if(beerL) beerL.style.transform = '';
+};
+
+/* =========================================================
+   8. S5 胶卷（负片显影）
+   ========================================================= */
+const strip = document.getElementById('filmStrip');
+function syncReels(){
+  const sr = strip.getBoundingClientRect();
+  const center = sr.left + sr.width/2;
+  strip.querySelectorAll('.reel').forEach(r=>{
+    const rr = r.getBoundingClientRect();
+    const d = Math.abs((rr.left + rr.width/2) - center);
+    r.classList.toggle('dev', d < sr.width * .34);
+    r.style.transform = `translateY(${Math.min(10, d/22)}px)`;
+  });
+}
+strip.addEventListener('scroll', ()=>{ requestAnimationFrame(syncReels); });
+/* 桌面端：鼠标滚轮 → 横向滚动胶卷 */
+strip.addEventListener('wheel', e=>{
+  if(Math.abs(e.deltaY) > Math.abs(e.deltaX)){
+    e.preventDefault();
+    strip.scrollLeft += e.deltaY * 1.1;
+  }
+}, { passive:false });
+onEnter[5] = ()=>{ setTimeout(syncReels, 60); };
+
+/* =========================================================
+   9. S7 拉霸机（拖拉杆 → 滚轮 → 出券）
+   ========================================================= */
+const TICKETS = [
+  { name:'和好券', desc:'凭此券吵架后立马和好并贴贴', cls:'' },
+  { name:'愿望券', desc:'凭此券可兑换一个小愿望，能力范围内尽量满足', cls:'' },
+  { name:'劳动券', desc:'凭此券可兑换代做家务一次，洗衣服洗碗拖地任选一项', cls:'' }
+];
+const SYMS = ['♥','♦','♣','🍒','💎','★'];
+const ticketsDrawn = [];
+let spinning = false;
+const leverBall = document.getElementById('leverBall');
+const lever = document.getElementById('lever');
+const ticketBox = document.getElementById('ticketBox');
+const slotTip = document.getElementById('slotTip');
+
+function spinReels(){
+  return new Promise(resolve=>{
+    const cells = [0,1,2].map(i=> document.getElementById('r'+i));
+    const stops = [900, 1200, 1500];
+    cells.forEach((cell,i)=>{
+      let t = 0;
+      const iv = setInterval(()=>{
+        cell.textContent = SYMS[Math.floor(Math.random()*SYMS.length)];
+        if(t % 2 === 0) SFX.reel();
+        t++;
+      }, 55);
+      setTimeout(()=>{
+        clearInterval(iv);
+        cell.textContent = i === 1 ? '♥' : SYMS[Math.floor(Math.random()*SYMS.length)];
+        SFX.tap();
+        if(i === 2) resolve();
+      }, stops[i]);
+    });
+  });
+}
+
+function drawTicket(){
+  if(spinning) return;
+  if(ticketsDrawn.length >= TICKETS.length){
+    slotTip.textContent = '三张都拿到了 · 记得兑现';
+    return;
+  }
+  spinning = true;
+  ac(); SFX.lever();
+  slotTip.textContent = '转啊转……';
+
+  spinReels().then(()=>{
+    const tk = TICKETS[ticketsDrawn.length];
+    ticketsDrawn.push(tk);
+    SFX.fanfare();
+
+    const el = document.createElement('div');
+    el.className = 'ticket ' + tk.cls;
+    el.innerHTML = `<div class="tk-top"><span>LOVE JACKPOT</span><span>NO.${ticketsDrawn.length}</span></div>
+      <div class="tk-name">${tk.name}</div>
+      <div class="tk-desc">${tk.desc}</div>`;
+    // 初始位置：从右侧屏幕外飘进来
+    const idx = ticketsDrawn.length - 1;
+    el.style.opacity = '0';
+    el.style.transform = 'translateX(135%) rotate(-16deg) scale(.7)';
+    ticketBox.appendChild(el);
+    /* 按真实高度往下摞，不要用固定 70px —— 否则三张会叠在一起 */
+    const gap = 8;
+    let top = 4;
+    ticketBox.querySelectorAll('.ticket').forEach(t=>{
+      if(t === el) return;
+      top = Math.max(top, parseFloat(t.style.top || 0) + t.offsetHeight + gap);
+    });
+    el.style.top = top + 'px';
+
+    /* 容器高度为 0，整列从行中心往下长；按券列真实高度上移一半，让它和机器视觉居中 */
+    requestAnimationFrame(()=>{
+      const ts = [...ticketBox.querySelectorAll('.ticket')];
+      if(ts.length){
+        const first = ts[0].getBoundingClientRect().top;
+        const last = ts[ts.length - 1].getBoundingClientRect().bottom;
+        ticketBox.style.transform = `translateY(${-(last - first) / 2}px)`;
+      }
+      el.style.opacity = '1';
+      el.style.transform = `translateX(0) rotate(${idx === 0 ? -4 : idx === 1 ? 2 : -2}deg) scale(1)`;
+    });
+
+    spinning = false;
+    slotTip.textContent = ticketsDrawn.length >= 3 ? '三张都拿到了 · 保存下来慢慢用' : `还剩 ${3 - ticketsDrawn.length} 次`;
+    if(ticketsDrawn.length >= 3){
+      document.getElementById('saveTickets').classList.add('show');
+      document.getElementById('slotNext').style.display = 'flex';
+    }
+  });
+}
+
+(function bindLever(){
+  let drag = false, sy = 0, pulled = 0;
+  const MAXPULL = 64;
+  /* 整根拉杆都能抓，不用非得点中那颗小球 */
+  lever.addEventListener('pointerdown', e=>{
+    if(spinning) return;
+    drag = true; sy = e.clientY; pulled = 0;
+    try{ lever.setPointerCapture(e.pointerId); }catch(_){}
+    lever.classList.add('dragging');
+    ac();
+  });
+  lever.addEventListener('pointermove', e=>{
+    if(!drag) return;
+    pulled = Math.max(0, Math.min(MAXPULL, e.clientY - sy));
+    leverBall.style.transform = `translateY(${pulled}px) rotate(${pulled*.4}deg)`;
+    if(pulled > 40 && !lever.dataset.armed){
+      lever.dataset.armed = '1'; SFX.lever();
+    }
+  });
+  lever.addEventListener('pointerup', ()=>{
+    if(!drag) return;
+    drag = false;
+    lever.classList.remove('dragging');
+    delete lever.dataset.armed;
+    leverBall.style.transition = 'transform .35s cubic-bezier(.34,1.56,.64,1)';
+    leverBall.style.transform = '';
+    setTimeout(()=> leverBall.style.transition = '', 360);
+    if(pulled > 34) drawTicket();
+  });
+})();
+
+onEnter[7] = ()=>{
+  if(ticketsDrawn.length === 0){
+    slotTip.textContent = '往下拉拉杆 · 每人限三次';
+  }
+};
+
+/* ---------- 画一张券到 canvas（返回 canvas） ---------- */
+function drawTicketCard(el){
+  const S = 3;                     // 3x 输出，放大更清晰
+  const PAD = 20;                  // 四周留白
+  const r = el.getBoundingClientRect();
+  const w = r.width, h = r.height;
+  const W = w + PAD * 2;
+  const H = h + PAD * 2;
+
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(W * S);
+  cv.height = Math.round(H * S);
+  const ctx = cv.getContext('2d');
+  ctx.scale(S, S);
+
+  // 米色底
+  ctx.fillStyle = '#F7F2E7';
+  ctx.fillRect(0, 0, W, H);
+
+  const x = PAD, y = PAD;
+  // 券是圆角卡片，画背景 + 边框
+  roundRect(ctx, x, y, w, h, 5);
+  ctx.fillStyle = '#FFF6EE';
+  ctx.fill();
+  ctx.strokeStyle = '#F0CFC4';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // 标题行
+  ctx.fillStyle = '#B98A7A';
+  ctx.font = '600 7.5px "Marker Felt", cursive';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.fillText('LOVE JACKPOT', x + 10, y + 9);
+  ctx.textAlign = 'right';
+  const no = el.querySelector('.tk-top span:last-child')?.textContent || '';
+  ctx.fillText(no, x + w - 10, y + 9);
+
+  // 券名
+  ctx.fillStyle = '#C93B57';
+  ctx.font = '600 14px -apple-system, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(el.querySelector('.tk-name')?.textContent || '', x + 10, y + 24);
+
+  // 描述（自动换行）
+  ctx.fillStyle = '#8B7B72';
+  ctx.font = '8.5px -apple-system, sans-serif';
+  const desc = el.querySelector('.tk-desc')?.textContent || '';
+  wrapText(ctx, desc, x + 10, y + 46, w - 20, 13);
+
+  return cv;
+}
+
+/* 下载单个 canvas 为 PNG */
+function downloadCanvas(cv, filename){
+  return new Promise((resolve, reject)=>{
+    cv.toBlob(blob => {
+      if(!blob){ reject(new Error('toBlob failed')); return; }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(()=> URL.revokeObjectURL(url), 6000);
+      resolve();
+    }, 'image/png');
+  });
+}
+
+/* ---------- 把三张券分别存成三张图片 ---------- */
+async function saveTickets(){
+  const btn = document.getElementById('saveTickets');
+  if(btn.dataset.busy === '1') return;
+  btn.dataset.busy = '1';
+  SFX.tap();
+
+  const tickets = [...document.querySelectorAll('#ticketBox .ticket')];
+  if(!tickets.length){ btn.textContent = '保存这三张券'; delete btn.dataset.busy; return; }
+
+  /* 手机 Safari 会拦截同一次手势内的连续下载，只放行最后一张。
+     改成「点一次存一张」：每次只下载一张，按钮文字提示进度。 */
+  const names = ['和好券', '愿望券', '劳动券'];
+  const idx = parseInt(btn.dataset.next || '0', 10);
+  try{
+    btn.textContent = '正在保存…';
+    const cv = drawTicketCard(tickets[idx]);
+    await downloadCanvas(cv, names[idx] + '.png');
+    if(idx + 1 < tickets.length){
+      btn.dataset.next = String(idx + 1);
+      SFX.tap();
+      btn.textContent = '已存 ' + names[idx] + ' · 点我存 ' + names[idx + 1];
+    }else{
+      delete btn.dataset.next;
+      btn.textContent = '三张都存好啦 ✓';
+      SFX.tap();
+      setTimeout(()=>{ btn.textContent = '保存这三张券'; }, 2600);
+    }
+  }catch(err){
+    console.warn(err);
+    btn.textContent = '没存下来 · 再点一次';
+    setTimeout(()=>{ btn.textContent = '保存这三张券'; }, 2200);
+  }
+  delete btn.dataset.busy;
+}
+
+/* 圆角矩形路径 */
+function roundRect(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+/* 按像素宽度自动换行绘制 */
+function wrapText(ctx, text, x, y, maxW, lineH){
+  const chars = [...text];
+  let line = '', yy = y;
+  for(const ch of chars){
+    const test = line + ch;
+    if(ctx.measureText(test).width > maxW && line){
+      ctx.fillText(line, x, yy);
+      line = ch; yy += lineH;
+    }else{
+      line = test;
+    }
+  }
+  if(line) ctx.fillText(line, x, yy);
+}
+
+document.getElementById('saveTickets').addEventListener('click', saveTickets);
+
+/* =========================================================
+   12. 重玩 / 初始化
+   ========================================================= */
+document.getElementById('replayBtn').addEventListener('click', ()=>{
+  SFX.tap();
+  wishDone = false; blowDone = false; dressed = 0; cheersDone = false;
+  ticketsDrawn.length = 0;
+  ticketBox.innerHTML = '';
+  ticketBox.style.transform = '';
+  document.querySelectorAll('.prop').forEach(p=>{ p.classList.remove('used'); p.style.transform=''; });
+  document.querySelectorAll('.slot').forEach(s=> s.classList.remove('on'));
+  document.querySelectorAll('.flame').forEach(f=> f.classList.remove('on','out'));
+  document.getElementById('saveTickets').classList.remove('show');
+  document.getElementById('slotNext').style.display = 'none';
+  go(0);
+});
+
+document.getElementById('saveFinal').addEventListener('click', async function(){
+  const btn = this;
+  if(btn.dataset.busy === '1') return;
+  btn.dataset.busy = '1';
+  SFX.tap();
+  btn.textContent = '正在保存…';
+  try{
+    /* 用外部 webp 文件（完好），fetch 成 blob 再下载，绕开坏掉的 base64 */
+    const resp = await fetch('./photos/final-kids.webp');
+    if(!resp.ok) throw new Error('fetch fail ' + resp.status);
+    const blob = await resp.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = '我们的合照.jpg';
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=> URL.revokeObjectURL(url), 6000);
+    btn.textContent = '存好啦 · 到「文件」里查看';
+    SFX.tap();
+    setTimeout(()=>{ btn.textContent = '保存这张照片'; }, 2800);
+  }catch(err){
+    console.warn(err);
+    /* 兜底：直接打开图片，长按即可保存到相册 */
+    window.open('./photos/final-kids.webp', '_blank');
+    btn.textContent = '已打开图片 · 长按保存';
+    setTimeout(()=>{ btn.textContent = '保存这张照片'; }, 2800);
+  }
+  delete btn.dataset.busy;
+});
+
+/* =========================================================
+   13. 自适应：窗口尺寸变化（桌面缩放 / 手机横竖屏切换）
+   ========================================================= */
+let rzTimer = 0;
+function handleResize(){
+  clearTimeout(rzTimer);
+  rzTimer = setTimeout(()=>{
+    // 胶卷：重新计算哪一帧处于视觉中心
+    if(cur === 5) syncReels();
+  }, 240);
+}
+window.addEventListener('resize', handleResize);
+window.addEventListener('orientationchange', ()=> setTimeout(handleResize, 300));
+
+/* =========================================================
+   14. 背景音乐：陶喆《就是爱你》（单曲循环）
+   ---------------------------------------------------------
+   · 音频是本地文件，放在 music/ 下（见 music/README.md）
+   · 第一次点击页面才起播（iOS / 微信只认用户手势）
+   · 整首循环，跨幕不断
+   · 左下角小图标可以关；桌面按 M 也能切
+   ========================================================= */
+const MUSIC = (function(){
+  const TRACKS = [
+    { title:'就是爱你', artist:'陶喆',   file:'music/01-jiu-shi-ai-ni' }
+  ];
+  /* 依次尝试的扩展名（m4a 优先，加载最快命中）。flac 放最后：能放，但一首 30MB+ */
+  const EXT   = ['m4a', 'mp3', 'ogg', 'wav', 'flac'];
+  /* 浏览器根本解不了的加密格式，只在失败后探测，用来给出准确提示 */
+  const ENC   = [['ncm','网易云 .ncm'], ['mflac','QQ音乐 .mflac'],
+                 ['qmc0','QQ音乐 .qmc'], ['kgm','酷狗 .kgm']];
+  const VOL   = 0.42;   /* 背景音量：留出余量给合成音效 */
+  const FADE  = 2400;   /* 第一次进来，慢慢浮上来 */
+  const XFADE = 1500;   /* 换曲交叉淡化 */
+  const BY_SCENE = [0,0,0,0,0,0,0,0,0];
+
+  /* iPhone 开着静音键时，网页音频默认一声不出。
+     Safari 16.4+ 允许把这次会话标成 playback，这样铃声开关关着也能放。
+     不想要这个行为，删掉下面这 4 行即可。 */
+  try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(_){}
+
+  const els = [null];
+  const missing = [false];
+  const encFile = [null];   /* 探测到加密格式时记下名字，只用于提示 */
+  let cur = -1, wantNow = 0, muted = false, started = false, blocked = false;
+  let startedAt = 0;   /* 起播时刻：避免「刚点开就被同一下切成静音」 */
+
+  const btn = document.getElementById('musicBtn');
+  const toast = document.getElementById('trackToast');
+  const toastName = toast ? toast.querySelector('.tt-name') : null;
+  let toastTimer = 0;
+
+  /* ---------- 加载：按扩展名依次尝试，找不到就跳过 ---------- */
+  TRACKS.forEach((t, i)=>{
+    const a = new Audio();
+    a.loop = true;
+    a.preload = 'auto';
+    a.autoplay = true;
+    a.volume = 0;
+    let k = 0;
+    const nextExt = ()=>{
+      if(k >= EXT.length){ missing[i] = true; detectEnc(i); paint(); return; }
+      a.src = t.file + '.' + EXT[k++];
+      a.load();
+    };
+    a.addEventListener('canplay', ()=>{ a.dataset.ok = '1'; });
+    a.addEventListener('error', ()=>{ if(!a.dataset.ok) nextExt(); });
+    els[i] = a;
+    nextExt();
+  });
+
+  /* 四种常规格式都没有时，顺带看一眼是不是放错了加密格式 */
+  function detectEnc(i){
+    if(typeof fetch !== 'function') return;
+    const base = TRACKS[i].file;
+    (function step(j){
+      if(j >= ENC.length) return;
+      fetch(base + '.' + ENC[j][0], { method:'HEAD' })
+        .then(r => {
+          if(r && r.ok){ encFile[i] = ENC[j][1]; paint(); }
+          else step(j + 1);
+        })
+        .catch(()=> step(j + 1));
+    })(0);
+  }
+
+  /* ---------- 淡入淡出（用代号防止两段 fade 互相打架） ---------- */
+  function fade(el, to, ms, done){
+    if(!el) return;
+    const gen = (el._fg = (el._fg || 0) + 1);
+    const from = el.volume;
+    to = Math.max(0, Math.min(1, to));
+    const t0 = performance.now();
+    const step = now => {
+      if(el._fg !== gen) return;
+      const p = Math.min(1, (now - t0) / Math.max(16, ms));
+      const e = p < .5 ? 2*p*p : 1 - Math.pow(-2*p + 2, 2)/2;
+      try{ el.volume = from + (to - from) * e; }catch(_){}
+      if(p < 1) requestAnimationFrame(step);
+      else if(done) done();
+    };
+    requestAnimationFrame(step);
+  }
+
+  function toastMsg(text){
+    if(!toast || !toastName) return;
+    toastName.textContent = text;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=> toast.classList.remove('show'), 2700);
+  }
+
+  function paint(){
+    if(!btn) return;
+    const none = missing[0];
+    const el = cur >= 0 ? els[cur] : null;
+    btn.classList.toggle('missing', none);
+    btn.classList.toggle('on', started && !muted && !!el && !el.paused);
+    btn.classList.toggle('off', !none && (muted || blocked));
+    btn.classList.toggle('need', !none && blocked);
+    btn.setAttribute('aria-pressed', muted ? 'false' : 'true');
+    btn.setAttribute('title', none ? '没找到音乐文件' : (muted ? '打开音乐（M）' : '关闭音乐（M）'));
+  }
+
+  /* ---------- 切歌：前一首淡出并暂停，后一首淡入 ---------- */
+  function playTrack(i, ms){
+    if(missing[i]){
+      paint(); return;
+    }
+    const el = els[i];
+    if(!el) return;
+
+    els.forEach((e, j)=>{
+      if(j === i || !e || e.paused) return;
+      fade(e, 0, ms, ()=>{ try{ e.pause(); }catch(_){} });
+    });
+
+    if(el.paused){
+      /* 已缓冲到能播就立即 play；还没缓冲好就等 canplay 再播，避免「点了干等」 */
+      const doPlay = ()=>{
+        el.play()
+          .then(()=>{ blocked = false; paint(); })
+          .catch(()=>{ blocked = true; paint(); });
+      };
+      if(el.readyState >= 3){
+        doPlay();
+      }else{
+        el.addEventListener('canplay', doPlay, { once:true });
+        el.load();
+      }
+    }
+    fade(el, muted ? 0 : VOL, ms);
+
+    if(cur !== i){
+      cur = i;
+      toastMsg('♪ ' + TRACKS[i].title + ' · ' + TRACKS[i].artist);
+    }
+    paint();
+  }
+
+  function resume(){
+    if(cur < 0){ start(); return; }
+    const el = els[cur];
+    if(!el || missing[cur]){ playTrack(0, 600); return; }
+    el.play()
+      .then(()=>{ blocked = false; paint(); })
+      .catch(()=>{ blocked = true; paint(); });
+    fade(el, muted ? 0 : VOL, 900);
+    paint();
+  }
+
+  function start(){
+    if(started && cur >= 0){ resume(); return; }
+    started = true;
+    startedAt = performance.now();
+    if(missing[0]){ paint(); return; }
+    /* 从当前这一幕该放的那首先开始（直接跳到第 7 幕调试时也对） */
+    playTrack(wantNow, FADE);
+  }
+
+  /* 每一幕调用：该换曲就交叉淡化，同一首就不动 */
+  function apply(n){
+    wantNow = BY_SCENE[n] === undefined ? 0 : BY_SCENE[n];
+    if(!started) return;
+    if(wantNow === cur){
+      if(muted) return;
+      const el = cur >= 0 ? els[cur] : null;
+      if(el && el.paused && !missing[cur]) resume();
+      return;
+    }
+    if(muted) return;   /* 静音状态下先记住该放哪首，等开启时再切 */
+    playTrack(wantNow, XFADE);
+  }
+
+  function toggle(){
+    if(!started){ start(); return; }
+    if(missing[0]){
+      const enc = encFile[0];
+      toastMsg(enc ? (enc + ' 浏览器放不了 · 要先转成 mp3')
+                   : '把 mp3 放进 music/ 文件夹就能听到');
+      return;
+    }
+    muted = !muted;
+    if(muted){
+      if(cur >= 0) fade(els[cur], 0, 340);
+      toastMsg('音乐已关掉 · 再点一下打开');
+    }else{
+      playTrack(wantNow, 420);
+      toastMsg('♪ ' + TRACKS[wantNow].title + ' · ' + TRACKS[wantNow].artist);
+    }
+    paint();
+  }
+
+  if(btn) btn.addEventListener('click', e=>{
+    e.stopPropagation();
+    if(performance.now() - startedAt < 480) return;  /* 这一下就是用来起播的 */
+    if(blocked && started && !muted){ resume(); return; }
+    toggle();
+  });
+
+  /* 页面第一次被点/被按键就起播：浏览器只认这一次手势 */
+  (function(){
+    const kick = ()=>{
+      MUSIC.start();
+      document.removeEventListener('pointerdown', kick, true);
+      document.removeEventListener('keydown', kick, true);
+    };
+    document.addEventListener('pointerdown', kick, true);
+    document.addEventListener('keydown', kick, true);
+  })();
+
+  /* 打开页面即尝试自动播放：电脑端（Chrome/Edge/Firefox）大多能直接有声；
+     手机端会被浏览器拦下，这时上面的 pointerdown 兜底会在第一次触摸时续播。
+     音频一旦缓冲好(canplay)就立刻触发一次 start，缩短「等很久才有声」的窗口。 */
+  (function(){
+    let autoTried = false;
+    const tryAuto = ()=>{
+      if(autoTried) return;
+      autoTried = true;
+      MUSIC.start();
+    };
+    /* 音频 buffered 到能播就自动起（不用等用户点） */
+    const el0 = els[0];
+    if(el0){
+      el0.addEventListener('canplay', tryAuto, { once:true });
+      /* 兜底：万一 canplay 之前就绪较慢，2 秒后再试一次 */
+      setTimeout(tryAuto, 2000);
+    }
+  })();
+
+  /* 切到后台就停，回来再续上（手机上很必要） */
+  document.addEventListener('visibilitychange', ()=>{
+    if(!started || cur < 0) return;
+    const el = els[cur];
+    if(!el) return;
+    if(document.hidden){
+      if(!el.paused){ el._pausedByHide = true; el.pause(); paint(); }
+    }else if(el._pausedByHide){
+      el._pausedByHide = false;
+      if(!muted){
+        el.play().catch(()=>{});
+        fade(el, VOL, 700);
+      }
+      paint();
+    }
+  });
+
+  paint();
+  return { start, apply, resume, toggle };
+})();
+
+/* 键盘：← → 切幕；空格/回车 = 触发当前幕的主按钮，方便桌面演示 */
+document.addEventListener('keydown', e=>{
+  if(e.key === 'm' || e.key === 'M'){ MUSIC.toggle(); return; }
+  if(e.key === 'ArrowRight'){ go(cur + 1); return; }
+  if(e.key === 'ArrowLeft'){ go(cur - 1); return; }
+  if(e.key === ' ' || e.key === 'Enter'){
+    const active = scenes[cur];
+    const btn = active.querySelector('.next-btn') || active.querySelector('.cta')
+             || active.querySelector('#blowFallback');
+    if(btn && btn.offsetParent !== null){ e.preventDefault(); btn.click(); }
+  }
+});
+
+/* ---------- 预加载关键照片：首屏 + 胶卷页，避免滑到才临时下载 ---------- */
+(function preloadPhotos(){
+  const list = [
+    './photos/first-scene.webp',
+    './photos/film/film-01.webp','./photos/film/film-02.webp','./photos/film/film-03.webp',
+    './photos/film/film-04.webp','./photos/film/film-05.webp','./photos/film/film-06.webp',
+    './photos/film/film-07.webp','./photos/film/film-08.webp','./photos/film/film-09.webp',
+    './photos/film/film-10.webp','./photos/film/film-11.webp',
+    './photos/places/place-01.webp','./photos/places/place-02.webp','./photos/places/place-03.webp',
+    './photos/final-kids.webp'
+  ];
+  list.forEach(src => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = src;
+  });
+})();
+
+go(0);
+</script>
+</body>
+</html>
