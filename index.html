@@ -853,17 +853,17 @@ body::after{
       <div class="subline">左右拉一拉 · 一张一张看</div>
     </div>
     <div class="film-strip" id="filmStrip">
-      <div class="reel"><div class="frame photo"><img src="./photos/film/film-01.webp" alt="日常 1" loading="lazy"></div></div>
-      <div class="reel"><div class="frame photo"><img src="./photos/film/film-02.webp" alt="日常 2" loading="lazy"></div></div>
-      <div class="reel"><div class="frame photo"><img src="./photos/film/film-03.webp" alt="日常 3" loading="lazy"></div></div>
-      <div class="reel"><div class="frame photo"><img src="./photos/film/film-04.webp" alt="日常 4" loading="lazy"></div></div>
-      <div class="reel"><div class="frame photo"><img src="./photos/film/film-05.webp" alt="日常 5" loading="lazy"></div></div>
-      <div class="reel"><div class="frame photo"><img src="./photos/film/film-06.webp" alt="日常 6" loading="lazy"></div></div>
-      <div class="reel"><div class="frame photo"><img src="./photos/film/film-07.webp" alt="日常 7" loading="lazy"></div></div>
-      <div class="reel"><div class="frame photo"><img src="./photos/film/film-08.webp" alt="日常 8" loading="lazy"></div></div>
-      <div class="reel"><div class="frame photo"><img src="./photos/film/film-09.webp" alt="日常 9" loading="lazy"></div></div>
-      <div class="reel"><div class="frame photo"><img src="./photos/film/film-10.webp" alt="日常 10" loading="lazy"></div></div>
-      <div class="reel"><div class="frame photo"><img src="./photos/film/film-11.webp" alt="日常 11" loading="lazy"></div></div>
+      <div class="reel"><div class="frame photo"><img src="./photos/film/film-01.webp" alt="日常 1" loading="eager"></div></div>
+      <div class="reel"><div class="frame photo"><img src="./photos/film/film-02.webp" alt="日常 2" loading="eager"></div></div>
+      <div class="reel"><div class="frame photo"><img src="./photos/film/film-03.webp" alt="日常 3" loading="eager"></div></div>
+      <div class="reel"><div class="frame photo"><img src="./photos/film/film-04.webp" alt="日常 4" loading="eager"></div></div>
+      <div class="reel"><div class="frame photo"><img src="./photos/film/film-05.webp" alt="日常 5" loading="eager"></div></div>
+      <div class="reel"><div class="frame photo"><img src="./photos/film/film-06.webp" alt="日常 6" loading="eager"></div></div>
+      <div class="reel"><div class="frame photo"><img src="./photos/film/film-07.webp" alt="日常 7" loading="eager"></div></div>
+      <div class="reel"><div class="frame photo"><img src="./photos/film/film-08.webp" alt="日常 8" loading="eager"></div></div>
+      <div class="reel"><div class="frame photo"><img src="./photos/film/film-09.webp" alt="日常 9" loading="eager"></div></div>
+      <div class="reel"><div class="frame photo"><img src="./photos/film/film-10.webp" alt="日常 10" loading="eager"></div></div>
+      <div class="reel"><div class="frame photo"><img src="./photos/film/film-11.webp" alt="日常 11" loading="eager"></div></div>
     </div>
     <div class="hint film-note" style="text-align:center">这一卷会越来越长 · 慢慢拍</div>
     <button class="next-btn" data-next="6">下一幕 →</button>
@@ -907,13 +907,13 @@ body::after{
 
       <div class="pin" style="left:26%;top:66%"></div>
       <div class="polaroid" style="left:8%;top:22%;width:168px;transform:rotate(-7deg)">
-        <div class="img"><img src="./photos/places/place-01.webp" alt="走过的路" loading="lazy"></div>
+        <div class="img"><img src="./photos/places/place-01.webp" alt="走过的路" loading="eager"></div>
       </div>
       <div class="polaroid" style="right:6%;top:6%;width:156px;transform:rotate(6deg)">
-        <div class="img"><img src="./photos/places/place-02.webp" alt="草地和森林" loading="lazy"></div>
+        <div class="img"><img src="./photos/places/place-02.webp" alt="草地和森林" loading="eager"></div>
       </div>
       <div class="polaroid" style="left:30%;bottom:6%;width:177px;transform:rotate(3deg)">
-        <div class="img"><img src="./photos/places/place-03.webp" alt="一起吃的下午茶" loading="lazy"></div>
+        <div class="img"><img src="./photos/places/place-03.webp" alt="一起吃的下午茶" loading="eager"></div>
       </div>
     </div>
     <div class="pointer" style="left:52%;top:44%">👆</div>
@@ -1726,8 +1726,8 @@ const MUSIC = (function(){
   const TRACKS = [
     { title:'就是爱你', artist:'陶喆',   file:'music/01-jiu-shi-ai-ni' }
   ];
-  /* 依次尝试的扩展名。flac 放最后：能放，但一首 30MB+，只当本机兜底用 */
-  const EXT   = ['mp3', 'm4a', 'ogg', 'wav', 'flac'];
+  /* 依次尝试的扩展名（m4a 优先，加载最快命中）。flac 放最后：能放，但一首 30MB+ */
+  const EXT   = ['m4a', 'mp3', 'ogg', 'wav', 'flac'];
   /* 浏览器根本解不了的加密格式，只在失败后探测，用来给出准确提示 */
   const ENC   = [['ncm','网易云 .ncm'], ['mflac','QQ音乐 .mflac'],
                  ['qmc0','QQ音乐 .qmc'], ['kgm','酷狗 .kgm']];
@@ -1757,6 +1757,7 @@ const MUSIC = (function(){
     const a = new Audio();
     a.loop = true;
     a.preload = 'auto';
+    a.autoplay = true;
     a.volume = 0;
     let k = 0;
     const nextExt = ()=>{
@@ -1837,9 +1838,18 @@ const MUSIC = (function(){
     });
 
     if(el.paused){
-      el.play()
-        .then(()=>{ blocked = false; paint(); })
-        .catch(()=>{ blocked = true; paint(); });
+      /* 已缓冲到能播就立即 play；还没缓冲好就等 canplay 再播，避免「点了干等」 */
+      const doPlay = ()=>{
+        el.play()
+          .then(()=>{ blocked = false; paint(); })
+          .catch(()=>{ blocked = true; paint(); });
+      };
+      if(el.readyState >= 3){
+        doPlay();
+      }else{
+        el.addEventListener('canplay', doPlay, { once:true });
+        el.load();
+      }
     }
     fade(el, muted ? 0 : VOL, ms);
 
@@ -1921,6 +1931,25 @@ const MUSIC = (function(){
     document.addEventListener('keydown', kick, true);
   })();
 
+  /* 打开页面即尝试自动播放：电脑端（Chrome/Edge/Firefox）大多能直接有声；
+     手机端会被浏览器拦下，这时上面的 pointerdown 兜底会在第一次触摸时续播。
+     音频一旦缓冲好(canplay)就立刻触发一次 start，缩短「等很久才有声」的窗口。 */
+  (function(){
+    let autoTried = false;
+    const tryAuto = ()=>{
+      if(autoTried) return;
+      autoTried = true;
+      MUSIC.start();
+    };
+    /* 音频 buffered 到能播就自动起（不用等用户点） */
+    const el0 = els[0];
+    if(el0){
+      el0.addEventListener('canplay', tryAuto, { once:true });
+      /* 兜底：万一 canplay 之前就绪较慢，2 秒后再试一次 */
+      setTimeout(tryAuto, 2000);
+    }
+  })();
+
   /* 切到后台就停，回来再续上（手机上很必要） */
   document.addEventListener('visibilitychange', ()=>{
     if(!started || cur < 0) return;
@@ -1954,6 +1983,24 @@ document.addEventListener('keydown', e=>{
     if(btn && btn.offsetParent !== null){ e.preventDefault(); btn.click(); }
   }
 });
+
+/* ---------- 预加载关键照片：首屏 + 胶卷页，避免滑到才临时下载 ---------- */
+(function preloadPhotos(){
+  const list = [
+    './photos/first-scene.webp',
+    './photos/film/film-01.webp','./photos/film/film-02.webp','./photos/film/film-03.webp',
+    './photos/film/film-04.webp','./photos/film/film-05.webp','./photos/film/film-06.webp',
+    './photos/film/film-07.webp','./photos/film/film-08.webp','./photos/film/film-09.webp',
+    './photos/film/film-10.webp','./photos/film/film-11.webp',
+    './photos/places/place-01.webp','./photos/places/place-02.webp','./photos/places/place-03.webp',
+    './photos/final-kids.webp'
+  ];
+  list.forEach(src => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = src;
+  });
+})();
 
 go(0);
 </script>
