@@ -766,6 +766,9 @@ body::after{
       <div id="micBar" style="width:160px;height:4px;background:rgba(44,42,38,.1);border-radius:9px;margin-top:26px;overflow:hidden">
         <div id="micFill" style="height:100%;width:0;background:linear-gradient(90deg,#8DD35F,#D9A03C);transition:width .08s"></div>
       </div>
+      <button class="cta" id="micStartBtn" style="margin-top:20px;background:#3A3630">
+        开启麦克风 · 吹蜡烛
+      </button>
       <button class="cta" id="blowFallback" style="margin-top:20px;display:none;background:#3A3630">
         点我吹
       </button>
@@ -1215,6 +1218,13 @@ function blowOut(){
   setTimeout(()=>{ if(cur === 2) go(3); }, 1500);
 }
 blowFallback.addEventListener('click', ()=>{ ac(); blowOut(); });
+const micStartBtn = document.getElementById('micStartBtn');
+if(micStartBtn){
+  micStartBtn.addEventListener('click', ()=>{
+    ac();
+    if(!micStream) initMic();   // 在用户点击手势内请求麦克风，iOS 才会弹权限框
+  });
+}
 
 async function initMic(){
   try{
@@ -1250,6 +1260,8 @@ async function initMic(){
     blowNote.textContent = '（当前环境用不了麦克风，点按钮也一样）';
     blowTip.textContent = '点一下吹蜡烛';
   }
+  const mbtn = document.getElementById('micStartBtn');
+  if(mbtn) mbtn.style.display = 'none';
 }
 
 onEnter[2] = ()=>{
@@ -1259,7 +1271,9 @@ onEnter[2] = ()=>{
   blowTip.textContent = '对着屏幕吹一口气';
   document.querySelectorAll('#flames2 .flame').forEach(f=>{ f.classList.remove('out'); f.classList.add('on'); });
   document.getElementById('glow2').classList.add('on');
-  if(!micStream) initMic();
+  /* iOS 要求 getUserMedia 必须在用户手势内调用，否则静默拒绝、不弹权限框。
+     改成由「开启麦克风」按钮触发；已授权过(micStream 还在)则直接进入监听。 */
+  if(micStream){ blowNote.textContent = '对着手机吹一口气，麦克风能听见'; }
 };
 
 /* =========================================================
