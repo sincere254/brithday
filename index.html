@@ -766,9 +766,6 @@ body::after{
       <div id="micBar" style="width:160px;height:4px;background:rgba(44,42,38,.1);border-radius:9px;margin-top:26px;overflow:hidden">
         <div id="micFill" style="height:100%;width:0;background:linear-gradient(90deg,#8DD35F,#D9A03C);transition:width .08s"></div>
       </div>
-      <button class="cta" id="micStartBtn" style="margin-top:20px;background:#3A3630">
-        开启麦克风 · 吹蜡烛
-      </button>
       <button class="cta" id="blowFallback" style="margin-top:20px;display:none;background:#3A3630">
         点我吹
       </button>
@@ -997,6 +994,13 @@ body::after{
   <aside class="deco" id="decoR"></aside>
 </div>
 
+<!-- 长按保存浮层：显示图片供长按保存到相册（iOS 最可靠） -->
+<div id="saveOverlay" style="display:none;position:fixed;inset:0;background:rgba(20,18,16,.92);z-index:9999;flex-direction:column;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;">
+  <div style="color:#fff;font-size:14px;margin-bottom:12px;text-align:center;" id="saveOverlayTitle">长按图片 · 保存到相册</div>
+  <div id="saveOverlayImgs" style="display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:14px;width:100%;max-height:70vh;overflow:auto;-webkit-overflow-scrolling:touch;"></div>
+  <button id="saveOverlayClose" style="margin-top:16px;padding:11px 32px;border:none;border-radius:24px;background:#fff;color:#333;font-size:15px;font-weight:600;flex:0 0 auto;">关 闭</button>
+</div>
+
 <script>
 /* =========================================================
    1. 音效（全部用 Web Audio 合成，不需要音频文件）
@@ -1192,7 +1196,7 @@ const micBar = document.getElementById('micBar');
 const blowFallback = document.getElementById('blowFallback');
 const blowNote = document.getElementById('blowNote');
 let blowDone = false;
-let micStream = null, micRaf = 0, micOK = false;
+let micStream = null, micRaf = 0;
 
 function blowOut(){
   if(blowDone) return;
@@ -1218,21 +1222,6 @@ function blowOut(){
   setTimeout(()=>{ if(cur === 2) go(3); }, 1500);
 }
 blowFallback.addEventListener('click', ()=>{ ac(); blowOut(); });
-const micStartBtn = document.getElementById('micStartBtn');
-if(micStartBtn){
-  micStartBtn.addEventListener('click', ()=>{
-    ac();
-    if(micStartBtn.dataset.loading === '1') return;   // 防重复点击
-    micStartBtn.dataset.loading = '1';
-    micStartBtn.textContent = '正在请求麦克风…';
-    // 在用户点击手势内请求麦克风，iOS 才会弹权限框
-    initMic().finally(()=>{
-      delete micStartBtn.dataset.loading;
-      micStartBtn.textContent = '开启麦克风 · 吹蜡烛';
-    });
-  });
-}
-
 async function initMic(){
   try{
     if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('no getUserMedia');
@@ -1261,32 +1250,13 @@ async function initMic(){
     };
     loop();
     blowNote.textContent = '对着手机吹一口气，麦克风能听见';
-    micOK = true;
-    paintMic();
   }catch(err){
-    console.warn('麦克风失败', err);
-    micOK = false;
     micBar.style.display = 'none';
+    blowFallback.style.display = 'block';
     blowNote.textContent = '（当前环境用不了麦克风，点按钮也一样）';
     blowTip.textContent = '点一下吹蜡烛';
-    paintMic();
   }
 }
-
-/* 统一刷新第 2 幕麦克风相关按钮/提示的显示状态 */
-function paintMic(){
-  const mbtn = document.getElementById('micStartBtn');
-  if(mbtn){
-    // 已经成功开过麦克风 → 隐藏「开启」按钮；否则显示
-    mbtn.style.display = micOK ? 'none' : 'block';
-  }
-  if(!micOK){
-    blowFallback.style.display = 'block';
-  } else {
-    blowFallback.style.display = 'none';
-  }
-}
-
 
 onEnter[2] = ()=>{
   blowDone = false;
@@ -1295,20 +1265,8 @@ onEnter[2] = ()=>{
   blowTip.textContent = '对着屏幕吹一口气';
   document.querySelectorAll('#flames2 .flame').forEach(f=>{ f.classList.remove('out'); f.classList.add('on'); });
   document.getElementById('glow2').classList.add('on');
-
-  /* 每次进入都按 micOK 统一刷新按钮状态，避免「重玩后按钮消失/卡死」 */
-  const mbtn = document.getElementById('micStartBtn');
-  if(mbtn) mbtn.style.display = 'block';   // 先显示，等授权结果再决定
-  blowFallback.style.display = 'none';
-  blowNote.textContent = '真的对着手机吹也行，麦克风能听见';
-
-  /* 已经拿到过麦克风流（本次会话内授权过）→ 直接进入监听，隐藏开启按钮 */
-  if(micStream && micOK){
-    paintMic();
-    blowNote.textContent = '对着手机吹一口气，麦克风能听见';
-  }
+  if(!micStream) initMic();
 };
-
 /* =========================================================
    6. S3 戴帽子 / 墨镜（拖拽吸附）
    ========================================================= */
@@ -1665,7 +1623,7 @@ async function saveTickets(){
     const img = document.createElement('img');
     img.src = cv.toDataURL('image/png');
     img.alt = names[i] || ('专属券' + (i + 1));
-    img.style.cssText = 'width:min(78vw,320px);height:auto;border-radius:8px;background:#FFF6EE;-webkit-touch-callout:default;touch-action:pan-x pan-y;';
+    img.style.cssText = 'width:min(40vw,150px);height:auto;border-radius:8px;background:#FFF6EE;-webkit-touch-callout:default;touch-action:pan-x pan-y;';
     img.setAttribute('data-filename', (names[i] || ('专属券' + (i + 1))) + '.png');
     wrap.appendChild(img);
   });
@@ -1736,7 +1694,7 @@ document.getElementById('saveFinal').addEventListener('click', function(){
   const img = document.createElement('img');
   img.src = './photos/final-kids.webp';
   img.alt = '我们的合照';
-  img.style.cssText = 'width:min(82vw,340px);height:auto;border-radius:8px;background:#fff;-webkit-touch-callout:default;touch-action:pan-x pan-y;';
+  img.style.cssText = 'width:min(70vw,260px);height:auto;border-radius:8px;background:#fff;-webkit-touch-callout:default;touch-action:pan-x pan-y;';
   img.setAttribute('data-filename', '我们的合照.jpg');
   wrap.appendChild(img);
 
@@ -2059,11 +2017,5 @@ document.getElementById('saveOverlay').addEventListener('click', (e)=>{
 go(0);
 </script>
 
-<!-- 长按保存浮层：显示图片供长按保存到相册（iOS 最可靠） -->
-<div id="saveOverlay" style="display:none;position:fixed;inset:0;background:rgba(20,18,16,.92);z-index:9999;flex-direction:column;align-items:center;justify-content:center;padding:24px;overflow:auto;-webkit-overflow-scrolling:touch;">
-  <div style="color:#fff;font-size:14px;margin-bottom:14px;text-align:center;" id="saveOverlayTitle">长按图片 · 保存到相册</div>
-  <div id="saveOverlayImgs" style="display:flex;flex-direction:column;gap:22px;align-items:center;width:100%;"></div>
-  <button id="saveOverlayClose" style="margin-top:22px;padding:11px 28px;border:none;border-radius:24px;background:#fff;color:#333;font-size:15px;font-weight:600;">关 闭</button>
-</div>
 </body>
 </html>
