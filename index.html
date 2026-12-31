@@ -766,6 +766,9 @@ body::after{
       <div id="micBar" style="width:160px;height:4px;background:rgba(44,42,38,.1);border-radius:9px;margin-top:26px;overflow:hidden">
         <div id="micFill" style="height:100%;width:0;background:linear-gradient(90deg,#8DD35F,#D9A03C);transition:width .08s"></div>
       </div>
+      <button class="cta" id="micBtn" style="margin-top:20px;background:#D8456B">
+        开启麦克风 · 吹蜡烛
+      </button>
       <button class="cta" id="blowFallback" style="margin-top:20px;display:none;background:#3A3630">
         点我吹
       </button>
@@ -864,6 +867,15 @@ body::after{
       <div class="reel"><div class="frame photo"><img src="./photos/film/film-09.webp" alt="日常 9" loading="eager"></div></div>
       <div class="reel"><div class="frame photo"><img src="./photos/film/film-10.webp" alt="日常 10" loading="eager"></div></div>
       <div class="reel"><div class="frame photo"><img src="./photos/film/film-11.webp" alt="日常 11" loading="eager"></div></div>
+      <div class="reel"><div class="frame photo"><img src="./photos/film/film-12.webp" alt="日常 12" loading="eager"></div></div>
+      <div class="reel"><div class="frame photo"><img src="./photos/film/film-13.webp" alt="日常 13" loading="eager"></div></div>
+      <div class="reel"><div class="frame photo"><img src="./photos/film/film-14.webp" alt="日常 14" loading="eager"></div></div>
+      <div class="reel"><div class="frame photo"><img src="./photos/film/film-15.webp" alt="日常 15" loading="eager"></div></div>
+      <div class="reel"><div class="frame photo"><img src="./photos/film/film-16.webp" alt="日常 16" loading="eager"></div></div>
+      <div class="reel"><div class="frame photo"><img src="./photos/film/film-17.webp" alt="日常 17" loading="eager"></div></div>
+      <div class="reel"><div class="frame photo"><img src="./photos/film/film-18.webp" alt="日常 18" loading="eager"></div></div>
+      <div class="reel"><div class="frame photo"><img src="./photos/film/film-19.webp" alt="日常 19" loading="eager"></div></div>
+      <div class="reel"><div class="frame photo"><img src="./photos/film/film-20.webp" alt="日常 20" loading="eager"></div></div>
     </div>
     <div class="hint film-note" style="text-align:center">这一卷会越来越长 · 慢慢拍</div>
     <button class="next-btn" data-next="6">下一幕 →</button>
@@ -1221,7 +1233,32 @@ function blowOut(){
   blowNote.textContent = '';
   setTimeout(()=>{ if(cur === 2) go(3); }, 1500);
 }
+const micBtnEl = document.getElementById('micBtn');
+if(micBtnEl){
+  micBtnEl.addEventListener('click', ()=>{
+    if(micBtnEl.disabled) return;
+    micBtnEl.disabled = true;
+    micBtnEl.textContent = '正在开启…';
+    initMic().then(()=>{ paintMic(); }).catch(()=>{ paintMic(); });
+  });
+}
 blowFallback.addEventListener('click', ()=>{ ac(); blowOut(); });
+/* 麦克风按钮状态统一刷新：根据是否已授权决定显示按钮还是提示吹气 */
+function paintMic(){
+  const mb = document.getElementById('micBtn');
+  if(!mb) return;
+  if(micStream && !blowDone){
+    mb.style.display = 'none';
+    blowNote.textContent = '对着手机吹一口气，麦克风能听见';
+    paintMic();
+    micBar.style.display = '';
+  }else{
+    mb.style.display = 'block';
+    mb.textContent = '开启麦克风 · 吹蜡烛';
+    mb.disabled = false;
+  }
+}
+
 async function initMic(){
   try{
     if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('no getUserMedia');
@@ -1255,6 +1292,8 @@ async function initMic(){
     blowFallback.style.display = 'block';
     blowNote.textContent = '（当前环境用不了麦克风，点按钮也一样）';
     blowTip.textContent = '点一下吹蜡烛';
+    const mb = document.getElementById('micBtn');
+    if(mb){ mb.style.display = 'none'; }
   }
 }
 
@@ -1265,7 +1304,9 @@ onEnter[2] = ()=>{
   blowTip.textContent = '对着屏幕吹一口气';
   document.querySelectorAll('#flames2 .flame').forEach(f=>{ f.classList.remove('out'); f.classList.add('on'); });
   document.getElementById('glow2').classList.add('on');
-  if(!micStream) initMic();
+  /* iOS 要求 getUserMedia 必须在用户手势内调用才会弹权限框；
+     改为等用户点「开启麦克风」按钮再 initMic */
+  paintMic();
 };
 /* =========================================================
    6. S3 戴帽子 / 墨镜（拖拽吸附）
@@ -1995,7 +2036,10 @@ document.addEventListener('keydown', e=>{
     './photos/film/film-01.webp','./photos/film/film-02.webp','./photos/film/film-03.webp',
     './photos/film/film-04.webp','./photos/film/film-05.webp','./photos/film/film-06.webp',
     './photos/film/film-07.webp','./photos/film/film-08.webp','./photos/film/film-09.webp',
-    './photos/film/film-10.webp','./photos/film/film-11.webp',
+    './photos/film/film-10.webp','./photos/film/film-11.webp','./photos/film/film-12.webp',
+    './photos/film/film-13.webp','./photos/film/film-14.webp','./photos/film/film-15.webp',
+    './photos/film/film-16.webp','./photos/film/film-17.webp','./photos/film/film-18.webp',
+    './photos/film/film-19.webp','./photos/film/film-20.webp',
     './photos/places/place-01.webp','./photos/places/place-02.webp','./photos/places/place-03.webp',
     './photos/final-kids.webp'
   ];
