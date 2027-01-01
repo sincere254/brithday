@@ -869,10 +869,6 @@ body::after{
       <div class="reel"><div class="frame photo"><img src="./photos/film/film-14.webp?v=2" alt="日常 14" loading="lazy"></div></div>
       <div class="reel"><div class="frame photo"><img src="./photos/film/film-15.webp?v=2" alt="日常 15" loading="lazy"></div></div>
       <div class="reel"><div class="frame photo"><img src="./photos/film/film-16.webp?v=2" alt="日常 16" loading="lazy"></div></div>
-      <div class="reel"><div class="frame photo"><img src="./photos/film/film-17.webp?v=2" alt="日常 17" loading="lazy"></div></div>
-      <div class="reel"><div class="frame photo"><img src="./photos/film/film-18.webp?v=2" alt="日常 18" loading="lazy"></div></div>
-      <div class="reel"><div class="frame photo"><img src="./photos/film/film-19.webp?v=2" alt="日常 19" loading="lazy"></div></div>
-      <div class="reel"><div class="frame photo"><img src="./photos/film/film-20.webp?v=2" alt="日常 20" loading="lazy"></div></div>
     </div>
     <div class="hint film-note" style="text-align:center">这一卷会越来越长 · 慢慢拍</div>
     <button class="next-btn" data-next="6">下一幕 →</button>
@@ -1737,7 +1733,7 @@ window.addEventListener('orientationchange', ()=> setTimeout(handleResize, 300))
    ========================================================= */
 const MUSIC = (function(){
   const TRACKS = [
-    { title:'就是爱你', artist:'陶喆',   file:'music/jiu-shi-ai-ni-v2' }
+    { title:'就是爱你', artist:'陶喆',   file:'music/01-jiu-shi-ai-ni' }
   ];
   /* 依次尝试的扩展名（m4a 优先，加载最快命中）。flac 放最后：能放，但一首 30MB+ */
   const EXT   = ['m4a', 'mp3', 'ogg', 'wav', 'flac'];
@@ -2006,8 +2002,7 @@ document.addEventListener('keydown', e=>{
     './photos/film/film-07.webp?v=2','./photos/film/film-08.webp?v=2','./photos/film/film-09.webp?v=2',
     './photos/film/film-10.webp?v=2','./photos/film/film-11.webp?v=2','./photos/film/film-12.webp?v=2',
     './photos/film/film-13.webp?v=2','./photos/film/film-14.webp?v=2','./photos/film/film-15.webp?v=2',
-    './photos/film/film-16.webp?v=2','./photos/film/film-17.webp?v=2','./photos/film/film-18.webp?v=2',
-    './photos/film/film-19.webp?v=2','./photos/film/film-20.webp?v=2',
+    './photos/film/film-16.webp?v=2',
     './photos/places/place-01.webp?v=2','./photos/places/place-02.webp?v=2','./photos/places/place-03.webp?v=2',
     './photos/final-kids.webp?v=2'
   ];
